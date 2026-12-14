@@ -1,0 +1,80 @@
+*{box-sizing:border-box}body{margin:0;background:#101623;color:#eaf0fa;font-family:-apple-system,BlinkMacSystemFont,"Noto Sans TC",sans-serif}button,input,select{font:inherit}
+main{max-width:1100px;margin:auto;padding:28px 18px 60px}header{display:flex;justify-content:space-between;gap:16px;align-items:center;border-bottom:1px solid #364258;padding-bottom:20px;font-size:13px;color:#c5a8fa;letter-spacing:.08em}
+h1{font-size:clamp(32px,5vw,52px);line-height:1.2;margin:48px 0 12px}h1 em{color:#c7a6fa;font-style:normal}
+p{color:#abbad0;line-height:1.7}.intro{max-width:760px;margin-bottom:32px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:24px}.stat,.panel{background:#1a2537;border:1px solid #354156;border-radius:16px;padding:22px}.stat strong{display:block;font-size:clamp(24px,3.5vw,36px);margin-top:9px}.small{font-size:12px;color:#9aabc3}
+.layout{display:grid;grid-template-columns:1.5fr 1fr;gap:20px}.panel{margin-bottom:20px}h2{font-size:20px;margin:0 0 10px}.months{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:20px}.month{background:#111a2b;border:1px solid #3b4860;border-radius:12px;padding:14px;min-height:105px}.month.filled{border-color:#9a7cc9;background:#29233c}.month b{display:block;font-size:21px;margin:10px 0 5px}.month small{font-size:12px;color:#9daec5}
+form{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px}label{display:grid;gap:6px;font-size:13px;color:#c3cde0}.full{grid-column:1/-1}input,select{width:100%;background:#101827;color:#f0f2fa;border:1px solid #51627a;border-radius:9px;padding:11px}button{background:#33415b;border:1px solid #586881;color:white;border-radius:9px;padding:10px 14px;cursor:pointer}button.primary{background:#c4a5f7;color:#221830;font-weight:bold;border:0}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}.item{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px;border:1px solid #46516a;border-radius:10px;margin-top:9px}.item small{color:#aab8cc;display:block;margin-top:5px}.delete{color:#ffbfc5;background:#32232d;border:1px solid #684751}.empty{color:#9eafc5;border:1px dashed #576581;border-radius:12px;text-align:center;padding:24px;margin-top:15px}.hint{font-size:12px}footer{border-top:1px solid #364258;margin-top:24px;padding-top:20px;font-size:12px;color:#9aacbf;line-height:1.8}a{color:#d3b8ff}
+@media(max-width:750px){.layout{grid-template-columns:1fr}.stats{gap:8px}.stat{padding:13px}.months{grid-template-columns:repeat(2,1fr)}}@media(max-width:440px){.stats{grid-template-columns:1fr 1fr}.stats .stat:last-child{grid-column:1/-1}form{grid-template-columns:1fr}}
+
+/* Violet edition — 可愛但保留財務資訊的閱讀性 */
+body{background:radial-gradient(circle at 95% 2%,#fbe1f0 0,transparent 30%),radial-gradient(circle at 2% 40%,#e8dfff 0,transparent 35%),#faf7ff;color:#3e3355}
+header{color:#7550a4;border-bottom-color:#e5d7f1}header strong{font-weight:900}
+h1{letter-spacing:-.035em}h1 em{color:#9560c9}
+p,.intro{color:#685c79}.small,.hint{color:#766986}
+.stat,.panel{background:#fffefd;border:1px solid #ebdff4;box-shadow:0 10px 30px #74549a13;border-radius:22px}
+.stat{background:linear-gradient(135deg,#fff,#fcf3ff)}
+.stat strong{color:#7755ad}
+.months{grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
+.month{position:relative;overflow:hidden;background:#f8f4fc;border:1px dashed #ddd0eb;border-radius:20px;min-height:140px;padding:18px;transition:transform .2s,box-shadow .2s}
+.month:hover{transform:translateY(-3px);box-shadow:0 12px 22px #74549a18}
+.month.filled{border:1px solid #c5a7e9;background:linear-gradient(155deg,#f8eeff,#fceef5)}
+.month::after{content:"✿";position:absolute;right:14px;top:8px;color:#e2cceb;font-size:27px}
+.month.filled::after{content:"✿";color:#c58ed7;font-size:32px}
+.month span{display:inline-block;background:#efe5f7;color:#795e9e;padding:5px 10px;border-radius:999px;font-size:12px;font-weight:700}
+.month b{color:#5c4779;font-size:22px;margin:15px 0 9px;overflow-wrap:anywhere}
+.month.filled b{color:#8655b2}
+.month small{color:#8a7c99}
+label{color:#5f5275}input,select{background:#fcfaff;color:#3a2f4f;border-color:#e1d4eb}
+input:focus,select:focus{outline:2px solid #b991dd;outline-offset:1px}
+button{background:#f5ebfc;color:#6d5091;border-color:#e1ceed}
+button.primary{background:#9d71cc;color:white}
+button:hover{filter:brightness(.98);transform:translateY(-1px)}
+.item{background:#fdf9ff;border-color:#e9dcf3;border-radius:15px;color:#443554}
+.item small{color:#766886}.delete{background:#fff0f4;color:#ac587c;border-color:#f1d5df}
+.empty{color:#8b789d;border-color:#dbcbeb;background:#fcf9ff}
+footer{border-top-color:#e6d8f1;color:#7b6b90}a{color:#8655b7}
+@media(max-width:750px){.months{grid-template-columns:repeat(2,minmax(0,1fr))}.month{min-height:130px;padding:13px}}
+@media(max-width:360px){.month b{font-size:18px}.month::after{font-size:18px}}
+
+/* Budget controls */
+.capital-panel{margin:0 0 20px;padding:20px 24px}
+.capital-label{display:block;margin:10px 0 8px;font-size:14px}
+.capital-panel input{max-width:330px;font-size:20px;font-weight:700}
+.stats{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:700px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Portfolio calculator */
+.simulation-panel{margin-bottom:22px}
+.sim-scroll{overflow-x:auto}
+.sim-table{width:100%;border-collapse:collapse;margin:14px 0;min-width:690px}
+.sim-table th,.sim-table td{padding:10px 8px;text-align:left;border-bottom:1px solid #f1dae3;font-size:13px}
+.sim-table th{color:#915a74;font-weight:700}
+.sim-table input{padding:9px;min-width:85px}
+.sim-table input[data-field="months"]{min-width:138px}
+.sim-table input[data-field="ratio"]{width:66px;min-width:66px}
+.sim-table .sim-title{font-weight:700;white-space:nowrap}
+.sim-table .sim-shares{white-space:nowrap;font-weight:700}
+.sim-result{display:flex;gap:14px;flex-wrap:wrap;margin:14px 0;color:#7e5368;font-size:14px}
+.sim-result strong{color:#ad4670}
+#sim-status{min-height:18px}
+/* Sakura pink edition — 櫻花粉主題 */
+body{background:radial-gradient(circle at 92% 5%,#ffd9e6 0,transparent 31%),radial-gradient(circle at 5% 48%,#ffe9ef 0,transparent 38%),#fff8fa;color:#513442}
+header{color:#a64872;border-bottom-color:#f5d4df}
+h1 em{color:#d66791}p,.intro{color:#785a69}.small,.hint{color:#8c6678}
+.stat,.panel{background:#fffefe;border:1px solid #f5dce5;box-shadow:0 12px 28px #bf648a12}
+.stat{background:linear-gradient(135deg,#fff,#fff0f5)}.stat strong{color:#b74774}
+.month{background:#fff5f8;border-color:#f1d4de}
+.month:hover{box-shadow:0 12px 24px #cf7b991a}
+.month.filled{border-color:#eaa5bf;background:linear-gradient(160deg,#ffe4ee,#fff1f5)}
+.month::after{content:"❀";color:#f1b3c9}.month.filled::after{content:"🌸"}
+.month span{background:#ffe3ed;color:#a2456a}
+.month b{color:#7c405b}.month.filled b{color:#b24675}.month small{color:#966b7e}
+label{color:#764e61}input,select{background:#fffafc;color:#513442;border-color:#edcbd8}
+input:focus,select:focus{outline-color:#e791b2}
+button{background:#fff0f5;color:#a2466e;border-color:#f2c9d9}
+button.primary{background:#df719c;color:#fff}
+.item{background:#fff9fb;border-color:#f1d7e2;color:#5a3948}
+.item small{color:#8f6879}.delete{background:#fff1f4;color:#b14b6c;border-color:#f0cad8}
+.empty{color:#956c7e;border-color:#edcad8;background:#fffafd}
+footer{border-top-color:#f1d4df;color:#916e7f}a{color:#b04e78}
