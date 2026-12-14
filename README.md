@@ -1,190 +1,108 @@
+# 台股 ETF 動態再平衡與折溢價監控系統
 
-# AI 台股 ETF 動態再平衡與折溢價監控系統
+**Taiwan ETF Monitoring & Rebalancing System**
 
-AI-Powered Taiwan ETF Monitoring & Rebalancing System
+## 一、專案介紹
 
-A Python-based FinTech project focused on Taiwan ETF market data collection, premium/discount analysis, data validation, and quantitative portfolio management.
+本專案以 Python 開發台灣 ETF 金融數據監控系統，整合行情資料擷取、折溢價分析、資料品質驗證、SQLite 歷史儲存及自動化測試。
 
-## Project Overview
+開發目標是建立一套具備模組化架構、資料可追溯性與風險管理設計的金融科技系統，並逐步擴展至 AI 輔助分析及模擬交易。
 
-本專案以台灣 ETF 為研究對象，建立具備資料擷取、品質驗證、歷史儲存及自動化測試的金融資料分析系統。
+目前以研究及 Paper Trading 系統開發為主，不涉及真實自動交易。
 
-專案採用模組化架構，逐步導入資產配置、AI 決策輔助與模擬交易功能。
+## 二、追蹤標的
 
-目前以資料可靠性及工程品質為主要開發目標，不涉及真實交易。
+| ETF 代號 | ETF 名稱 | 目標配置 |
+|---|---|---|
+| 0050 | 元大台灣50 | 40% |
+| 00878 | 國泰永續高股息 | 20% |
+| 00919 | 群益台灣精選高息 | 20% |
+| 00937B | 群益ESG投等債20+ | 20% |
 
-## Target ETFs
+上述比例為未來再平衡引擎的預設研究參數，並非已啟用的交易策略。
 
-| Symbol | ETF | Market | Target Weight |
-|--------|-----|--------|---------------|
-| 0050 | 元大台灣50 | TWSE | 40% |
-| 00878 | 國泰永續高股息 | TWSE | 20% |
-| 00919 | 群益台灣精選高息 | TWSE | 20% |
-| 00937B | 群益ESG投等債20+ | TPEx | 20% |
+## 三、目前已實作功能
 
-Target weights are configuration goals, not implemented trading recommendations.
+- ETF 市價與估計淨值資料擷取
+- 折溢價率自動計算
+- 行情資料時間驗證
+- SQLite 歷史資料儲存
+- 相同 ETF 與行情時間的重複資料防護
+- pytest 單元測試
+- GitHub Actions 自動化測試設定
 
-## Features
+目前使用 TWSE MIS 彙整資料取得上市及上櫃 ETF 資訊，尚未實作獨立 TPEx 備援來源。
 
-### Implemented
+## 四、技術架構
 
-- ETF market data collection through TWSE MIS
-- Premium/discount calculation
-- Market data timestamp validation
-- SQLite historical data storage
-- Duplicate data prevention
-- Python unit testing
-- GitHub Actions CI configuration
+**程式語言：** Python
 
-### Planned
+**資料擷取：** httpx
 
-- ETF holdings overlap analysis
-- Dynamic portfolio rebalancing
-- Macroeconomic indicator integration
-- LLM-assisted financial analysis
-- Paper trading engine
-- Streamlit dashboard
-- Portfolio risk management
+**資料分析：** Python 自訂量化函式
 
-## Tech Stack
+**資料儲存：** SQLite
 
-- Python
-- httpx
-- SQLite
-- pytest
-- GitHub Actions
+**自動化測試：** pytest
 
-Planned integrations:
+**版本管理：** Git / GitHub
 
-- OpenAI / Gemini
-- yfinance
-- Streamlit
-- Shioaji paper trading interface
+**持續整合：** GitHub Actions
 
-## Project Structure
+### 模組化設計
 
-```text
-ai-tw-etf-rebalancer/
-├── scripts/
-│   └── phase1_fetch.py
-├── src/
-│   └── etf_monitor/
-│       ├── collectors/
-│       │   └── twse.py
-│       ├── analytics/
-│       │   ├── premium.py
-│       │   └── data_quality.py
-│       └── storage/
-│           └── database.py
-├── tests/
-│   ├── test_premium.py
-│   ├── test_data_quality.py
-│   └── test_database.py
-├── .github/
-│   └── workflows/
-│       └── tests.yml
-├── requirements.txt
-└── README.md
-```
+- `collectors/`：行情資料擷取
+- `analytics/`：折溢價與資料品質分析
+- `storage/`：資料庫存取
+- `tests/`：單元測試
+- `scripts/`：程式執行入口
 
-## Installation
+## 五、專案執行方式
 
-Clone the repository:
-
-```bash
-git clone <YOUR_REPOSITORY_URL>
-cd ai-tw-etf-rebalancer
-```
-
-Create a virtual environment:
-
-```bash
-python3 -m venv .venv
-source .venv/bin/activate
-```
-
-Install dependencies:
+安裝依賴套件：
 
 ```bash
 pip install -r requirements.txt
 pip install pytest
 ```
 
-## Usage
-
-Run the ETF monitor:
+啟動行情監控：
 
 ```bash
 python scripts/phase1_fetch.py
 ```
 
-The program retrieves ETF market data, calculates premium/discount percentages, validates timestamps, and stores valid numeric observations in SQLite.
-
-Initialize the database schema before the first run.
-
-## Testing
-
-Run all unit tests:
+執行單元測試：
 
 ```bash
 python -m pytest tests/ -v
 ```
 
-Current test coverage includes:
+首次使用前須建立 SQLite 資料表及唯一性索引。
 
-- Premium calculation
-- Discount calculation
-- Invalid market data
-- Timestamp validation
-- SQLite duplicate prevention
+## 六、開發進度
 
-## Premium / Discount Formula
+- [x] ETF 資料擷取
+- [x] 折溢價計算
+- [x] 基本資料品質驗證
+- [x] SQLite 資料儲存
+- [x] 重複資料防護
+- [x] 單元測試
+- [ ] 完整行情時間與來源一致性驗證
+- [ ] ETF 成分股重疊分析
+- [ ] 動態資產再平衡引擎
+- [ ] AI Agent 決策輔助
+- [ ] Paper Trading 模擬交易
+- [ ] Streamlit 互動式儀表板
 
-Premium (%) = (Market Price - Estimated NAV) / Estimated NAV × 100
+## 七、專案定位
 
-Positive values indicate a premium.
+本專案著重於金融資料工程、量化分析、軟體模組化與 AI 系統整合。
 
-Negative values indicate a discount.
+未來將以資料驗證、風險控制及可解釋性為核心，建立可測試、可維護且可擴充的金融科技應用。
 
-Data quality checks are required before generating alerts.
+## 免責聲明
 
-## Data Sources
+本專案僅供軟體工程、金融數據研究及教育用途，不構成任何投資建議。
 
-- Taiwan Stock Exchange (TWSE MIS)
-- Taiwan ETF market disclosure data
-
-The TWSE MIS endpoint currently provides records covering both TWSE-listed and TPEx-listed ETFs.
-
-The project does not yet implement an independent TPEx fallback collector.
-
-## Engineering Principles
-
-1. Modular architecture
-2. Data quality validation
-3. Separation of analysis and execution
-4. Reproducible testing
-5. Risk-aware system design
-6. Traceable financial data
-
-## Development Roadmap
-
-- [x] Phase 1: ETF data collection
-- [x] Premium/discount calculation
-- [x] Basic timestamp validation
-- [x] SQLite integration
-- [x] Duplicate prevention
-- [x] Unit tests
-- [ ] Production-grade data validation
-- [ ] ETF holdings overlap analysis
-- [ ] Portfolio rebalancing engine
-- [ ] LLM decision support
-- [ ] Paper trading
-- [ ] Interactive dashboard
-
-## Disclaimer
-
-This project is intended for educational, research, and software engineering portfolio purposes.
-
-It does not provide personalized investment advice or execute real financial transactions.
-
-Market data may be delayed, incomplete, or unavailable.
+所有行情資料可能存在延遲、缺漏或其他異常，不應直接作為真實交易依據。
