@@ -42,7 +42,7 @@ The existing collector consumes a JSON endpoint; automated dividend-announcement
 `docs/index.html` 使用 HTML、CSS、Vanilla JavaScript，部署於 GitHub Pages。  
 A static, browser-based planner built with HTML, CSS, and vanilla JavaScript.
 
-- **配息月曆:** 櫻花粉介面，依預計發放月份呈現各月金額、全年預估配息與涵蓋月份。 / Sakura-pink calendar showing estimated monthly and annual payments.
+- **配息月曆:** 依預計發放月份呈現各月金額、全年預估配息與涵蓋月份。 / Calendar showing estimated monthly and annual payments.
 - **本金配置:** 預設本金 NT$100,000，可調整 ETF 配置比例。 / Configurable capital (default NT$100,000) and ETF allocation weights.
 - **股數試算:** 依**手動參考市價**計算整數股數、預估投入金額與剩餘資金。 / Estimate whole-share quantities from manually entered reference prices.
 - **配息試算:** 輸入每股配息、發放月份，將結果帶入月曆；也支援逐筆手動新增與刪除。 / Apply per-share dividends and payment months to the calendar.
