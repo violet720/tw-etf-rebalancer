@@ -43,6 +43,12 @@ footer{border-top-color:#e6d8f1;color:#7b6b90}a{color:#8655b7}
 @media(max-width:750px){.months{grid-template-columns:repeat(2,minmax(0,1fr))}.month{min-height:130px;padding:13px}}
 @media(max-width:360px){.month b{font-size:18px}.month::after{font-size:18px}}
 
+/* Budget controls */
+.capital-panel{margin:0 0 20px;padding:20px 24px}
+.capital-label{display:block;margin:10px 0 8px;font-size:14px}
+.capital-panel input{max-width:330px;font-size:20px;font-weight:700}
+.stats{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:700px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 /* Sakura pink edition — 櫻花粉主題 */
 body{background:radial-gradient(circle at 92% 5%,#ffd9e6 0,transparent 31%),radial-gradient(circle at 5% 48%,#ffe9ef 0,transparent 38%),#fff8fa;color:#513442}
 header{color:#a64872;border-bottom-color:#f5d4df}
@@ -69,10 +75,12 @@ footer{border-top-color:#f1d4df;color:#916e7f}a{color:#b04e78}
 <header><strong>VIOLET'S ETF LAB</strong><span>Dividend Cash Flow · Prototype</span></header>
 <h1>✿ 你的 ETF 配息，<br><em>每個月都算得清楚。</em></h1>
 <p class="intro">不同股票與 ETF 的配息月份不一樣。輸入持股、每股預估配息及實際或預計的<strong>發放月份</strong>，看看全年 12 個月哪些月份有現金流、預估能收到多少。</p>
+<section class="panel capital-panel"><h2>🌸 我的預設投入本金</h2><label for="principal" class="capital-label">投資預算（新台幣）</label><input id="principal" aria-label="投資預算（新台幣）" type="number" min="1" step="1000" value="100000" inputmode="numeric"><p class="hint">預設 NT$100,000，可自由調整。此欄僅供配息率試算，不會自動推算持股數或扣款；股數仍由你自行輸入。</p></section>
 <section class="stats">
 <div class="stat"><span class="small">年度預估股息</span><strong id="total">NT$0</strong></div>
 <div class="stat"><span class="small">涵蓋月份</span><strong id="covered">0 / 12</strong></div>
 <div class="stat"><span class="small">月平均預估</span><strong id="average">NT$0</strong></div>
+<div class="stat"><span class="small">年度股息 ÷ 預設本金</span><strong id="yield">0.00%</strong></div>
 </section>
 <div class="layout"><div>
 <section class="panel"><h2>🌷 12 個月配息月曆</h2><p class="hint">依發放月份彙整，不是除息月份。所有金額都來自手動輸入，非即時官方公告。</p><div class="months" id="calendar"></div></section>
@@ -97,9 +105,11 @@ footer{border-top-color:#f1d4df;color:#916e7f}a{color:#b04e78}
 </main>
 <script>
 "use strict";
-const KEY="violet-etf-dividend-v1",el=id=>document.getElementById(id),formatter=new Intl.NumberFormat("zh-TW",{style:"currency",currency:"TWD",maximumFractionDigits:0});
+const KEY="violet-etf-dividend-v1",CAPITAL_KEY="violet-etf-principal-v1",el=id=>document.getElementById(id),formatter=new Intl.NumberFormat("zh-TW",{style:"currency",currency:"TWD",maximumFractionDigits:0});
 for(let n=1;n<=12;n++){let o=document.createElement("option");o.value=n;o.textContent=n+" 月";el("month").append(o)}
 let records=[];
+try {const storedPrincipal=Number(localStorage.getItem(CAPITAL_KEY));if(Number.isFinite(storedPrincipal)&&storedPrincipal>0)el("principal").value=String(storedPrincipal)}catch{}
+el("principal").addEventListener("input",()=>{const value=Number(el("principal").value);if(Number.isFinite(value)&&value>0){try{localStorage.setItem(CAPITAL_KEY,String(value))}catch{}}render()});
 try{const stored=JSON.parse(localStorage.getItem(KEY)||"[]");if(Array.isArray(stored)){records=stored.filter(x=>x&&typeof x.code==="string"&&Number.isInteger(x.month)&&x.month>=1&&x.month<=12&&Number.isFinite(x.shares)&&x.shares>0&&Number.isFinite(x.perShare)&&x.perShare>=0)}}catch{}
 function money(v){return formatter.format(v)}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(records))}catch{el("message").textContent="無法保存至瀏覽器，資料僅在目前頁面有效。"}}
@@ -108,6 +118,8 @@ function render(){
  for(const r of records){totals[r.month-1]+=r.shares*r.perShare;counts[r.month-1]++}
  const sum=totals.reduce((a,b)=>a+b,0);
  el("total").textContent=money(sum);el("average").textContent=money(sum/12);
+ const principal=Number(el("principal").value);
+ el("yield").textContent=Number.isFinite(principal)&&principal>0?(sum/principal*100).toFixed(2)+"%":"—";
  el("covered").textContent=totals.filter((v,i)=>counts[i]>0).length+" / 12";
  const calendar=el("calendar");calendar.replaceChildren();
  for(let i=0;i<12;i++){const box=document.createElement("div");box.className="month"+(counts[i]?" filled":"");const label=document.createElement("span");label.textContent=(i+1)+" 月";const amount=document.createElement("b");amount.textContent=money(totals[i]);const count=document.createElement("small");count.textContent=counts[i]?counts[i]+" 筆規劃配息":"尚未規劃";box.append(label,amount,count);calendar.append(box)}
