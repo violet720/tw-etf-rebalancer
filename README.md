@@ -1,5 +1,5 @@
 
-# AI 台股 ETF 動態再平衡與折溢價監控系統
+# 台股 ETF 動態再平衡與折溢價監控系統
 
 AI-Powered Taiwan ETF Monitoring & Rebalancing System
 
