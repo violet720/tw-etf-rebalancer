@@ -34,7 +34,7 @@ A Python-based ETF market data and analytics project with a GitHub Pages dividen
 - **資料儲存:** 儲存行情及來源時間，利用 `(code, source_time)` 唯一約束防止重複。 / Persist records with duplicate protection.
 - **規則警示:** 資料時間有效且溢價超過 1% 時顯示終端機警示；不發送交易。 / Print an alert when validated premium exceeds 1%; no trading.
 
-**技術界線 / Technical distinction:** 目前擷取的是 **JSON API**，不是 HTML DOM 爬取；自動配息公告爬蟲尚未實作。  
+**技術界線** 目前擷取的是 **JSON API**，不是 HTML DOM 爬取；自動配息公告爬蟲尚未實作。  
 The existing collector consumes a JSON endpoint; automated dividend-announcement scraping is not yet implemented.
 
 ### B. 配息現金流網站 | Dividend Cash Flow Planner
