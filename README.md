@@ -11,6 +11,17 @@
 ![pytest](https://img.shields.io/badge/pytest-0A9EDC?logo=pytest&logoColor=white)
 ![GitHub Actions](https://img.shields.io/badge/GitHub_Actions-2088FF?logo=githubactions&logoColor=white)
 
+## 配息現金流規劃網頁（第一版）
+
+`docs/index.html` 已提供**可操作的靜態網頁**，支援：
+
+- 輸入股票／ETF 代號、股數、每股預估配息及**股息發放月份**。
+- 彙整一年 12 個月的預估入帳金額、涵蓋月份與月平均金額。
+- 新增、刪除紀錄；資料保存在使用者自己的瀏覽器（localStorage）。
+- 載入**明確標示為虛構**的示範資料。
+
+目前配息資訊由使用者手動填入，**沒有即時配息爬蟲、官方配息預測或自動下單**。GitHub Pages 部署工作流程位於 `.github/workflows/deploy-pages.yml`；要公開網站，須先到儲存庫 Settings → Pages 將 Source 設為 **GitHub Actions**。
+
 ## 要解決的問題
 
 因自己有投資ETF的習慣，想把平常需要查的資訊整理成一套可以重複執行的工具：
@@ -109,8 +120,8 @@ python scripts/phase1_fetch.py
 - [x] 折溢價計算與基本溢價提示
 - [x] 資料時效檢查
 - [x] SQLite 儲存與去重
-- [x] pytest 與 GitHub Actions CI\n- [x] 日報酬率與皮爾森相關係數計算函式及單元測試
-- [ ] 歷史價格擷取、共同交易日對齊及 ETF 相關性報告\n- [ ] **成分股重疊分析：** 本機已開發計算函式，正在整理投信持股資料來源；尚未合併到此 GitHub 版本
+- [x] pytest 與 GitHub Actions CI\n- [x] 日報酬率與皮爾森相關係數計算函式及單元測試\n- [x] 配息現金流網頁原型（手動輸入／月曆／試算）
+- [ ] 官方配息紀錄／實際發放日擷取及每月現金流分析\n- [ ] 歷史價格擷取、共同交易日對齊及 ETF 相關性報告\n- [ ] **成分股重疊分析：** 本機已開發計算函式，正在整理投信持股資料來源；尚未合併到此 GitHub 版本
 - [ ] 自動抓取 00878／00919 成分股及權重，建立日期與來源驗證
 - [ ] 動態再平衡與風險規則
 - [ ] LLM API／AI Agent：以工具呼叫讀取分析結果、輸出結構化摘要，尚未實作
