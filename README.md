@@ -11,6 +11,16 @@
 ![pytest](https://img.shields.io/badge/pytest-0A9EDC?logo=pytest&logoColor=white)
 ![GitHub Actions](https://img.shields.io/badge/GitHub_Actions-2088FF?logo=githubactions&logoColor=white)
 
+## 資料爬蟲與處理流程
+
+專案先從 **Python 網路爬蟲（Web Scraping / API Data Collection）** 做起。現有程式使用 `httpx` 呼叫 TWSE MIS 公開的 JSON 資料介面，解析 ETF 代號、市價、估計淨值及報價時間，再進行折溢價計算、時效檢查與 SQLite 儲存。這裡屬於**從網站提供的資料端點擷取 JSON**，不是解析網頁 HTML 表格。
+
+```text
+TWSE MIS JSON → Python / httpx → 欄位解析與驗證 → 折溢價計算 → SQLite
+```
+
+**配息資料爬蟲是下一階段：** 規劃從交易所與投信公開資訊收集每股配息、除息日、**股息發放日**、公告日期與資料來源，完成日期驗證與去重後，才能自動帶進月曆。目前網站的配息金額仍由使用者手動輸入，並未自動取得官方配息資料。
+
 ## 配息現金流規劃網頁（第一版）
 
 `docs/index.html` 已提供**可操作的靜態網頁**，支援：
@@ -51,7 +61,8 @@
 - **資料時效檢查：** 檢查來源日期／時間、是否超過 10 分鐘，以及是否處於一般台股交易時段。
 - **警示規則：** 通過基本時間檢查後，若溢價率超過 1%，在終端機印出警示；**不會執行買賣**。
 - **SQLite 歷史紀錄：** 保存價格、估計淨值、折溢價、來源時間與資料狀態，避免相同 ETF、相同來源時間重複寫入。
-- **統計分析基礎：** 新增每日簡單報酬率及皮爾森相關係數計算函式，含輸入檢查；目前尚未串接歷史收盤價與共同交易日對齊。\n- **單元測試與 CI：** 使用 `pytest` 測試計算、時間驗證和資料庫去重，並以 GitHub Actions 自動執行測試。
+- **統計分析基礎：** 新增每日簡單報酬率及皮爾森相關係數計算函式，含輸入檢查；目前尚未串接歷史收盤價與共同交易日對齊。
+- **單元測試與 CI：** 使用 `pytest` 測試計算、時間驗證和資料庫去重，並以 GitHub Actions 自動執行測試。
 
 ## 系統流程
 
@@ -83,7 +94,8 @@ scripts/
 src/etf_monitor/
   collectors/twse.py                 # TWSE MIS 資料擷取
   analytics/premium.py               # 折溢價計算
-  analytics/data_quality.py          # 日期與時效檢查\n  analytics/correlation.py           # 日報酬率、皮爾森相關係數
+  analytics/data_quality.py          # 日期與時效檢查
+  analytics/correlation.py           # 日報酬率、皮爾森相關係數
   storage/database.py                # SQLite 寫入及去重
 tests/                                # 單元測試
 .github/workflows/tests.yml           # 自動化測試
@@ -120,8 +132,12 @@ python scripts/phase1_fetch.py
 - [x] 折溢價計算與基本溢價提示
 - [x] 資料時效檢查
 - [x] SQLite 儲存與去重
-- [x] pytest 與 GitHub Actions CI\n- [x] 日報酬率與皮爾森相關係數計算函式及單元測試\n- [x] 配息現金流網頁原型（手動輸入／月曆／試算）
-- [ ] 官方配息紀錄／實際發放日擷取及每月現金流分析\n- [ ] 歷史價格擷取、共同交易日對齊及 ETF 相關性報告\n- [ ] **成分股重疊分析：** 本機已開發計算函式，正在整理投信持股資料來源；尚未合併到此 GitHub 版本
+- [x] pytest 與 GitHub Actions CI
+- [x] 日報酬率與皮爾森相關係數計算函式及單元測試
+- [x] 配息現金流網頁原型（手動輸入／月曆／試算）
+- [ ] 官方配息紀錄／實際發放日擷取及每月現金流分析
+- [ ] 歷史價格擷取、共同交易日對齊及 ETF 相關性報告
+- [ ] **成分股重疊分析：** 本機已開發計算函式，正在整理投信持股資料來源；尚未合併到此 GitHub 版本
 - [ ] 自動抓取 00878／00919 成分股及權重，建立日期與來源驗證
 - [ ] 動態再平衡與風險規則
 - [ ] LLM API／AI Agent：以工具呼叫讀取分析結果、輸出結構化摘要，尚未實作
