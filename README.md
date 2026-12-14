@@ -16,24 +16,23 @@ A Python-based ETF market data and analytics project with a GitHub Pages dividen
 ## 1. 開發動機 | Problem Statement
 
 因為自己平常投資 ETF，希望把行情、折溢價、成分股與配息日期整理成可重複執行的分析流程，而不是在不同網站逐一查詢。  
-As an individual ETF investor, I wanted a reproducible workflow for monitoring market prices, premiums/discounts, portfolio overlap, and dividend payment schedules.
 
 目前聚焦三個問題 / The project addresses three problems:
 
-- **資料可靠性 / Data reliability:** 檢查市價、估計淨值與來源時間，避免使用過期報價。 / Validate prices, estimated NAVs, and source timestamps before analysis.
-- **現金流規劃 / Cash-flow planning:** 依投入本金、配置比例與**股息發放月份**估算年度及每月配息。 / Estimate dividend cash flow by capital allocation and **payment month**, not ex-dividend month.
-- **投資組合風險 / Portfolio exposure:** 規劃分析成分股重疊與 ETF 報酬相關性。 / Investigate holdings overlap and return correlations across ETFs.
+- **資料可靠性** 檢查市價、估計淨值與來源時間，避免使用過期報價。 / Validate prices, estimated NAVs, and source timestamps before analysis.
+- **現金流規劃** 依投入本金、配置比例與**股息發放月份**估算年度及每月配息。 / Estimate dividend cash flow by capital allocation and **payment month**, not ex-dividend month.
+- **投資組合風險** 規劃分析成分股重疊與 ETF 報酬相關性。 / Investigate holdings overlap and return correlations across ETFs.
 
 ## 2. 已實作功能 | Implemented Features
 
 ### A. 行情資料擷取 | Market Data Pipeline
 
-- **HTTP data collection / 資料擷取:** 以 Python、`httpx` 呼叫 TWSE MIS 公開 JSON 端點，擷取追蹤 ETF 的行情。 / Retrieve ETF quotes from a public TWSE MIS JSON endpoint.
-- **Validation & retry / 驗證與重試:** HTTP timeout、最多三次重試、JSON 結構與欄位檢查。 / Apply timeouts, up to three attempts, and response validation.
-- **Premium / discount / 折溢價:** `(market_price - estimated_nav) / estimated_nav × 100%`，拒絕零值與無效數字。 / Calculate premium/discount with invalid-input protection.
-- **Data freshness / 資料時效:** 使用 `Asia/Taipei`、10 分鐘時效窗口與一般交易時段檢查。 / Check source timestamps against a 10-minute window and basic trading hours.
-- **SQLite persistence / 資料儲存:** 儲存行情及來源時間，利用 `(code, source_time)` 唯一約束防止重複。 / Persist records with duplicate protection.
-- **Rule-based alerts / 規則警示:** 資料時間有效且溢價超過 1% 時顯示終端機警示；不發送交易。 / Print an alert when validated premium exceeds 1%; no trading.
+- **資料擷取:** 以 Python、`httpx` 呼叫 TWSE MIS 公開 JSON 端點，擷取追蹤 ETF 的行情。 / Retrieve ETF quotes from a public TWSE MIS JSON endpoint.
+- **驗證與重試:** HTTP timeout、最多三次重試、JSON 結構與欄位檢查。 / Apply timeouts, up to three attempts, and response validation.
+- **折溢價:** `(market_price - estimated_nav) / estimated_nav × 100%`，拒絕零值與無效數字。 / Calculate premium/discount with invalid-input protection.
+- **資料時效:** 使用 `Asia/Taipei`、10 分鐘時效窗口與一般交易時段檢查。 / Check source timestamps against a 10-minute window and basic trading hours.
+- **資料儲存:** 儲存行情及來源時間，利用 `(code, source_time)` 唯一約束防止重複。 / Persist records with duplicate protection.
+- **規則警示:** 資料時間有效且溢價超過 1% 時顯示終端機警示；不發送交易。 / Print an alert when validated premium exceeds 1%; no trading.
 
 **技術界線 / Technical distinction:** 目前擷取的是 **JSON API**，不是 HTML DOM 爬取；自動配息公告爬蟲尚未實作。  
 The existing collector consumes a JSON endpoint; automated dividend-announcement scraping is not yet implemented.
@@ -43,11 +42,11 @@ The existing collector consumes a JSON endpoint; automated dividend-announcement
 `docs/index.html` 使用 HTML、CSS、Vanilla JavaScript，部署於 GitHub Pages。  
 A static, browser-based planner built with HTML, CSS, and vanilla JavaScript.
 
-- **12-month calendar / 配息月曆:** 櫻花粉介面，依預計發放月份呈現各月金額、全年預估配息與涵蓋月份。 / Sakura-pink calendar showing estimated monthly and annual payments.
-- **Budget allocation / 本金配置:** 預設本金 NT$100,000，可調整 ETF 配置比例。 / Configurable capital (default NT$100,000) and ETF allocation weights.
-- **Share estimation / 股數試算:** 依**手動參考市價**計算整數股數、預估投入金額與剩餘資金。 / Estimate whole-share quantities from manually entered reference prices.
-- **Dividend simulation / 配息試算:** 輸入每股配息、發放月份，將結果帶入月曆；也支援逐筆手動新增與刪除。 / Apply per-share dividends and payment months to the calendar.
-- **Local storage / 本機儲存:** 使用瀏覽器 `localStorage` 保存輸入資料，不需使用者帳號。 / Save inputs locally without a user account.
+- **配息月曆:** 櫻花粉介面，依預計發放月份呈現各月金額、全年預估配息與涵蓋月份。 / Sakura-pink calendar showing estimated monthly and annual payments.
+- **本金配置:** 預設本金 NT$100,000，可調整 ETF 配置比例。 / Configurable capital (default NT$100,000) and ETF allocation weights.
+- **股數試算:** 依**手動參考市價**計算整數股數、預估投入金額與剩餘資金。 / Estimate whole-share quantities from manually entered reference prices.
+- **配息試算:** 輸入每股配息、發放月份，將結果帶入月曆；也支援逐筆手動新增與刪除。 / Apply per-share dividends and payment months to the calendar.
+- **本機儲存:** 使用瀏覽器 `localStorage` 保存輸入資料，不需使用者帳號。 / Save inputs locally without a user account.
 
 **重要 / Important:** 網站的市價、配息金額與月份目前由使用者提供，**非即時行情或官方配息預測**；網站尚未串接 Python 資料庫。  
 Prices and dividend assumptions are user-supplied, not live quotes or guaranteed distributions. The web planner is not connected to the Python database.
@@ -177,6 +176,8 @@ The static frontend can be opened locally without a build process or application
 - **配息試算 / Dividend model:** 依手動價格及配息假設計算，不代表未來實際收入。 / Calculations use manual assumptions, not guaranteed future payments.
 - **成本 / Costs:** 尚未納入交易手續費、稅費及股價變化。 / Fees, taxes, and price changes are excluded.
 - **策略 / Strategies:** 尚無實盤交易、完整歷史回測或 LLM 決策引擎。 / No live trading, full backtesting, or LLM decision engine.
+
+## Author | Ying-Siou Hong
 
 ## 免責聲明 | Disclaimer
 
