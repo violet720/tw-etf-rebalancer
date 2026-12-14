@@ -87,6 +87,10 @@ footer{border-top-color:#f1d4df;color:#916e7f}a{color:#b04e78}
 <button class="primary full" type="submit">加入配息月曆</button></form>
 <div class="actions"><button id="example" type="button">載入示範資料</button><button id="reset" type="button">清除全部</button></div>
 <p id="message" class="hint" role="status"></p></section>
+<section class="panel"><h2>🕸️ Python 爬蟲與資料來源</h2>
+<p class="hint"><strong>已實作：</strong>使用 Python、httpx 從 TWSE MIS 的 JSON 資料介面擷取 ETF 行情，解析市價、估計淨值與時間，計算折溢價並存入 SQLite。</p>
+<p class="hint"><strong>開發中：</strong>串接交易所與投信的配息公告／資料 API，擷取除息日、<strong>股息發放日</strong>與每股配息，經日期與來源驗證後自動更新月曆。</p>
+<p class="hint">目前這個月曆還沒有連線到配息爬蟲；金額和月份由使用者手動輸入。</p></section>
 <section class="panel"><h2>開發狀態</h2><p class="hint">第一版已支援手動輸入、12 個月現金流統計與瀏覽器本機保存。</p><p class="hint">官方配息爬蟲、發放日期同步、總報酬比較與投資組合最佳化仍在開發規劃中。</p><p class="hint">注意：配息不是保證收入，歷史發放月份不保證未來相同，配息也不等於投資獲利。</p></section>
 </div></div>
 <footer>Violet's ETF Lab · <a href="https://github.com/violet720/tw-etf-rebalancer">GitHub 原始碼</a><br>本工具僅供個人 ETF 資料研究與監控，不構成投資建議。實際投資風險由使用者自行承擔。</footer>
