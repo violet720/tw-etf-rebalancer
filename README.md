@@ -1,138 +1,137 @@
-# Taiwan ETF Monitor & Dividend Cash Flow Planner
+# 台股 ETF 監控與配息現金流規劃系統 | Taiwan ETF Monitor & Dividend Cash Flow Planner
 
-台股 ETF 行情監控、折溢價分析與配息現金流試算工具。以 **Python 資料擷取管線**處理公開行情 JSON，並提供 **GitHub Pages 靜態前端**，試算不同 ETF 配置下的預估股數及年度配息分布。
+以 **Python 資料擷取、金融數據驗證與統計分析**為基礎，搭配 **GitHub Pages 配息試算前端**，研究 ETF 折溢價、資產配置及每月現金流。  
+A Python-based ETF market data and analytics project with a GitHub Pages dividend planner for portfolio allocation and monthly cash-flow estimation.
 
-> Status: **Prototype / Research** ｜ 不連接券商、不執行自動下單
+> **專案狀態 / Status:** Prototype & Research — 僅供研究與模擬，不自動下單。 / Research and simulation only; no live order execution.
 
 ![Python](https://img.shields.io/badge/Python-3.11%20%7C%203.12-3776AB?logo=python&logoColor=white)
 ![SQLite](https://img.shields.io/badge/SQLite-003B57?logo=sqlite&logoColor=white)
 ![pytest](https://img.shields.io/badge/pytest-0A9EDC?logo=pytest&logoColor=white)
 ![GitHub Actions](https://img.shields.io/badge/GitHub_Actions-2088FF?logo=githubactions&logoColor=white)
 
-**Live site:** https://violet720.github.io/tw-etf-rebalancer/  
-**Source:** https://github.com/violet720/tw-etf-rebalancer
+**網站 / Live Demo:** https://violet720.github.io/tw-etf-rebalancer/  
+**程式碼 / Source Code:** https://github.com/violet720/tw-etf-rebalancer
 
-## 1. Problem Statement
+## 1. 開發動機 | Problem Statement
 
-因為自己有投資 ETF，想把散落在不同來源的資訊整理成可重複執行的分析流程，主要處理三個問題：
+因為自己平常投資 ETF，希望把行情、折溢價、成分股與配息日期整理成可重複執行的分析流程，而不是在不同網站逐一查詢。  
+As an individual ETF investor, I wanted a reproducible workflow for monitoring market prices, premiums/discounts, portfolio overlap, and dividend payment schedules.
 
-1. **行情品質：** ETF 市價、估計淨值與報價時間需要一起驗證，避免將過期資料當成即時報價。
-2. **配息現金流：** 不同 ETF 的股息**發放月份**不同，想估算在給定本金與配置比例下，哪些月份有預期現金流。
-3. **投資組合分散性：** 持有多檔 ETF 可能重複暴露於相同成分股，需要進一步分析成分股重疊及報酬相關性。
+目前聚焦三個問題 / The project addresses three problems:
 
-目前優先完成資料擷取、資料品質檢查和可操作的配息試算原型；回測與策略最佳化尚未實作。
+- **資料可靠性 / Data reliability:** 檢查市價、估計淨值與來源時間，避免使用過期報價。 / Validate prices, estimated NAVs, and source timestamps before analysis.
+- **現金流規劃 / Cash-flow planning:** 依投入本金、配置比例與**股息發放月份**估算年度及每月配息。 / Estimate dividend cash flow by capital allocation and **payment month**, not ex-dividend month.
+- **投資組合風險 / Portfolio exposure:** 規劃分析成分股重疊與 ETF 報酬相關性。 / Investigate holdings overlap and return correlations across ETFs.
 
-## 2. Implemented Features
+## 2. 已實作功能 | Implemented Features
 
-### Market Data Pipeline（Python）
+### A. 行情資料擷取 | Market Data Pipeline
 
-- **Data collection：** 透過 `httpx` 呼叫 TWSE MIS 公開 JSON 資料端點，擷取四檔 ETF 的市價、估計淨值與來源時間；包含彙整資料中的上櫃 ETF。
-- **Retry / error handling：** 設定 HTTP timeout、最多三次重試及格式檢查。
-- **Premium / discount：** 計算 `(market_price - estimated_nav) / estimated_nav × 100%`；對零值、無效數字及非有限值進行防護。
-- **Data freshness：** 使用 `Asia/Taipei` 時區檢查來源時間、10 分鐘有效窗口與一般交易時段。
-- **Persistence：** 將行情與時間戳記寫入 SQLite，透過 `(code, source_time)` 唯一約束避免重複紀錄。
-- **Alert rule：** 只有資料通過時效驗證且溢價超過 1% 才在終端機提示；**不會送出交易指令**。
+- **HTTP data collection / 資料擷取:** 以 Python、`httpx` 呼叫 TWSE MIS 公開 JSON 端點，擷取追蹤 ETF 的行情。 / Retrieve ETF quotes from a public TWSE MIS JSON endpoint.
+- **Validation & retry / 驗證與重試:** HTTP timeout、最多三次重試、JSON 結構與欄位檢查。 / Apply timeouts, up to three attempts, and response validation.
+- **Premium / discount / 折溢價:** `(market_price - estimated_nav) / estimated_nav × 100%`，拒絕零值與無效數字。 / Calculate premium/discount with invalid-input protection.
+- **Data freshness / 資料時效:** 使用 `Asia/Taipei`、10 分鐘時效窗口與一般交易時段檢查。 / Check source timestamps against a 10-minute window and basic trading hours.
+- **SQLite persistence / 資料儲存:** 儲存行情及來源時間，利用 `(code, source_time)` 唯一約束防止重複。 / Persist records with duplicate protection.
+- **Rule-based alerts / 規則警示:** 資料時間有效且溢價超過 1% 時顯示終端機警示；不發送交易。 / Print an alert when validated premium exceeds 1%; no trading.
 
-這部分屬於**公開 JSON API 資料擷取**，不是 HTML DOM 抓取；配息公告爬蟲另列於 Roadmap。
+**技術界線 / Technical distinction:** 目前擷取的是 **JSON API**，不是 HTML DOM 爬取；自動配息公告爬蟲尚未實作。  
+The existing collector consumes a JSON endpoint; automated dividend-announcement scraping is not yet implemented.
 
-### Dividend Cash Flow Planner（Web）
+### B. 配息現金流網站 | Dividend Cash Flow Planner
 
-使用純 HTML、CSS、JavaScript 建立 GitHub Pages 靜態網站，提供：
+`docs/index.html` 使用 HTML、CSS、Vanilla JavaScript，部署於 GitHub Pages。  
+A static, browser-based planner built with HTML, CSS, and vanilla JavaScript.
 
-- **櫻花粉主題配息月曆：** 依股息**發放月份**彙整每月預估入帳金額，顯示年度總額、月平均與涵蓋月份。
-- **資產配置試算：** 設定本金（預設 NT$100,000）、四檔 ETF 配置比例、手動參考市價、每股預估配息與發放月份。
-- **可買股數估算：** 以各標的分配預算及參考市價計算整數股數，並顯示預估已投入金額、剩餘預算和年度預估配息。
-- **月曆整合：** 將配置試算結果寫入配息月曆；也可以直接手動新增、刪除單筆股息紀錄。
-- **Browser storage：** 使用 `localStorage` 保留使用者的輸入與試算資料；不需要登入或後端伺服器。
+- **12-month calendar / 配息月曆:** 櫻花粉介面，依預計發放月份呈現各月金額、全年預估配息與涵蓋月份。 / Sakura-pink calendar showing estimated monthly and annual payments.
+- **Budget allocation / 本金配置:** 預設本金 NT$100,000，可調整 ETF 配置比例。 / Configurable capital (default NT$100,000) and ETF allocation weights.
+- **Share estimation / 股數試算:** 依**手動參考市價**計算整數股數、預估投入金額與剩餘資金。 / Estimate whole-share quantities from manually entered reference prices.
+- **Dividend simulation / 配息試算:** 輸入每股配息、發放月份，將結果帶入月曆；也支援逐筆手動新增與刪除。 / Apply per-share dividends and payment months to the calendar.
+- **Local storage / 本機儲存:** 使用瀏覽器 `localStorage` 保存輸入資料，不需使用者帳號。 / Save inputs locally without a user account.
 
-**資料邊界：** 網頁的市價、配息金額與月份均為**使用者手動輸入**，並非即時報價或官方未來配息保證。瀏覽器前端目前**未連接** Python 行情資料庫。
+**重要 / Important:** 網站的市價、配息金額與月份目前由使用者提供，**非即時行情或官方配息預測**；網站尚未串接 Python 資料庫。  
+Prices and dividend assumptions are user-supplied, not live quotes or guaranteed distributions. The web planner is not connected to the Python database.
 
-### Statistical Utilities & Testing
+### C. 統計與測試 | Statistics & Testing
 
-- `daily_returns()`：由價格序列計算各期簡單報酬率。
-- `pearson_correlation()`：計算已依相同日期對齊之報酬率序列的皮爾森相關係數；尚未整合歷史價格與共同交易日處理。
-- `pytest` 單元測試覆蓋價格計算、時間檢查、SQLite 去重與相關係數邊界情況。
-- GitHub Actions 於 push / pull request 執行 Python 3.11、3.12 測試；另設 GitHub Pages 前端部署工作流程。
+- `daily_returns()`：由歷史價格序列計算簡單報酬率。 / Compute simple returns from price sequences.
+- `pearson_correlation()`：計算已對齊資料的皮爾森相關係數；尚無自動歷史價格與交易日對齊。 / Compute Pearson correlation for aligned return series; data alignment is not automated.
+- `pytest`：測試金融計算、資料時間、去重與統計函式。 / Unit tests for calculations, freshness checks, deduplication, and statistics.
+- **GitHub Actions:** Python 3.11 / 3.12 持續整合測試及 GitHub Pages 部署工作流程。 / CI testing and static-site deployment workflows.
 
-## 3. System Architecture
+## 3. 系統架構 | System Architecture
 
 ```mermaid
 flowchart TD
-    A["TWSE MIS · public JSON"] --> B["Python / httpx"]
-    B --> C["Parse & validate"]
-    C --> D["Premium calculation / freshness check"]
-    D --> E[("SQLite · etf_prices")]
-    D --> F["Terminal alert"]
-    G["Manual prices / dividend assumptions"] --> H["Static frontend · GitHub Pages"]
-    H --> I["Budget allocation & share estimation"]
-    I --> J["12-month dividend calendar"]
+    A["TWSE MIS · Public JSON"] --> B["Python / httpx"]
+    B --> C["Parse & Validate"]
+    C --> D["Premium & Timestamp Analysis"]
+    D --> E[("SQLite")]
+    D --> F["Terminal Alerts"]
+    G["Manual Prices & Dividend Assumptions"] --> H["GitHub Pages · JavaScript"]
+    H --> I["Allocation & Share Estimation"]
+    I --> J["12-Month Cash-Flow Calendar"]
     J --> K[("Browser localStorage")]
 ```
 
-目前**Python 資料管線**與**前端試算器**為兩條獨立流程；未實作後端 API、排程同步配息或資料庫與網站串接。
+**目前為兩條獨立資料流程 / Current architecture:** Python 行情處理與瀏覽器配息試算尚未整合。  
+The backend market-data pipeline and frontend planner currently operate independently.
 
-## 4. Calculation Logic
+## 4. 計算模型 | Calculation Logic
 
-| 指標 | 公式 | 說明 |
+| 指標 / Metric | 公式 / Formula | 說明 / Notes |
 | --- | --- | --- |
-| ETF 折溢價率 | `(市價 − 估計淨值) ÷ 估計淨值 × 100%` | 正值為溢價，負值為折價 |
-| 單一 ETF 分配預算 | `本金 × 配置比例` | 配置比例為試算參數 |
-| 可買股數 | `floor(分配預算 ÷ 參考市價)` | 前端採 1 股為單位估算 |
-| 單次預估配息 | `股數 × 每股預估配息` | 依使用者輸入 |
-| 年度預估配息 | `Σ 每次預估配息` | 依輸入的發放月份加總 |
-| 預估股息／本金 | `年度預估配息 ÷ 預設本金 × 100%` | **不是**總報酬率，也不是獲利保證 |
+| 折溢價 / Premium | `(price - nav) / nav × 100%` | 正值溢價 / Positive = premium |
+| 分配預算 / Allocated capital | `principal × allocation_weight` | 研究用比例 / Simulation weight |
+| 可買股數 / Shares | `floor(allocated_capital / reference_price)` | 以 1 股估算 / Whole-share estimate |
+| 單次股息 / Payment | `shares × dividend_per_share` | 手動輸入 / Manual assumptions |
+| 年度股息 / Annual dividend | `Σ estimated_payments` | 按發放月份加總 / Sum by payment month |
+| 股息／本金 / Dividend-to-capital ratio | `annual_dividend / principal × 100%` | **非總報酬率 / Not total return** |
 
-試算尚未扣除交易手續費、稅費，也不考慮未來股價及配息政策變動。
+未計交易手續費、稅費、配息異動或股價波動。  
+Transaction fees, taxes, distribution changes, and price movements are excluded.
 
-## 5. Tracked ETFs
+## 5. 追蹤標的 | Tracked ETFs
 
-| Code | ETF | 配置試算預設 |
+| Code | ETF | 預設配置 / Default weight |
 | --- | --- | ---: |
 | 0050 | 元大台灣50 | 40% |
 | 00878 | 國泰永續高股息 | 20% |
 | 00919 | 群益台灣精選高息 | 20% |
 | 00937B | 群益ESG投等債20+ | 20% |
 
-此比例僅為**研究用預設參數**，非投資建議或已啟用的自動配置策略。
+上述比例僅用於配置試算，不代表交易建議。 / Allocation weights are research defaults, not trading recommendations.
 
-## 6. Tech Stack
+## 6. 技術堆疊 | Tech Stack
 
-| Layer | Technology |
+| Layer / 層級 | Technology / 技術 |
 | --- | --- |
-| Backend / Data collection | Python、httpx、HTTP JSON API |
-| Analytics | Python 標準函式庫、自訂統計計算 |
-| Database | SQLite / sqlite3 |
-| Frontend | HTML5、CSS3、Vanilla JavaScript |
-| Client-side persistence | Web Storage API（localStorage） |
-| Testing | pytest |
-| CI / Deployment | GitHub Actions、GitHub Pages |
+| Data collection / 資料擷取 | Python, httpx, HTTP JSON |
+| Analytics / 分析 | Python standard library, custom financial functions |
+| Database / 資料庫 | SQLite / sqlite3 |
+| Frontend / 前端 | HTML5, CSS3, Vanilla JavaScript |
+| Client storage / 瀏覽器儲存 | localStorage |
+| Testing / 測試 | pytest |
+| CI & deployment / 自動化 | GitHub Actions, GitHub Pages |
 
-## 7. Repository Structure
+## 7. 專案結構 | Repository Structure
 
 ```text
-.
-├── docs/
-│   └── index.html                      # 配息月曆與本金配置試算前端
-├── scripts/
-│   └── phase1_fetch.py                 # 行情擷取與寫入入口
-├── src/etf_monitor/
-│   ├── collectors/
-│   │   └── twse.py                     # HTTP / JSON 資料擷取
-│   ├── analytics/
-│   │   ├── premium.py                  # 折溢價計算
-│   │   ├── data_quality.py             # 時效檢查
-│   │   └── correlation.py              # 報酬率與相關係數函式
-│   └── storage/
-│       └── database.py                 # SQLite 寫入及去重
-├── tests/                              # pytest 測試
-└── .github/workflows/
-    ├── tests.yml                       # Python CI
-    └── deploy-pages.yml                # GitHub Pages 部署
+docs/index.html                         # Dividend planner / 配息月曆
+scripts/phase1_fetch.py                 # Market-data entry point / 行情入口
+src/etf_monitor/
+  collectors/twse.py                    # TWSE MIS JSON collector
+  analytics/premium.py                  # Premium / discount
+  analytics/data_quality.py             # Timestamp validation
+  analytics/correlation.py              # Return & correlation utilities
+  storage/database.py                   # SQLite persistence
+tests/                                  # Unit tests / 單元測試
+.github/workflows/
+  tests.yml                             # Python CI
+  deploy-pages.yml                      # GitHub Pages deployment
 ```
 
-## 8. Local Development
-
-### Python
+## 8. 本機執行 | Local Development
 
 ```bash
 git clone https://github.com/violet720/tw-etf-rebalancer.git
@@ -144,42 +143,42 @@ python -m pip install pytest
 python -m pytest tests/ -v
 ```
 
-行情擷取入口：
+執行行情擷取 / Run the market-data script:
 
 ```bash
 python scripts/phase1_fetch.py
 ```
 
-**目前的安裝限制：** `etf_prices` 資料表與 `(code, source_time)` 唯一索引需預先建立；尚未提供一鍵資料庫初始化指令。因此初次執行行情入口前需先完成 schema setup，否則 SQLite 寫入會失敗。
+**注意 / Setup limitation:** 首次寫入 SQLite 前，須先建立 `etf_prices` 資料表及 `(code, source_time)` 唯一索引；目前未提供自動建表指令。  
+Create the database schema and unique index before running the collector; automatic initialization is not yet available.
 
-### Frontend
+前端 / Frontend：`docs/index.html` 可直接由瀏覽器開啟，不需要建置工具或後端服務。  
+The static frontend can be opened locally without a build process or application server.
 
-`docs/index.html` 為無建置步驟的靜態網站，可直接由瀏覽器開啟。公開版本透過 GitHub Pages 發布，前端不需要 Python 伺服器。
+## 9. 開發進度 | Roadmap
 
-## 9. Roadmap
+- [x] TWSE MIS JSON 資料擷取 / JSON data collection
+- [x] 折溢價、時效驗證與 SQLite 去重 / Premium calculation, freshness validation, deduplication
+- [x] 報酬率與相關係數計算函式 / Return and correlation utilities
+- [x] pytest 與 GitHub Actions CI / Automated testing
+- [x] 12 個月配息月曆與本金配置試算 / Calendar and capital-allocation simulator
+- [x] GitHub Pages 靜態網站部署流程 / Static-site deployment workflow
+- [ ] 官方配息資料、除息日與**發放日**自動擷取 / Official dividend dates and payment-data collection
+- [ ] 前後端資料同步與行情快取 / Backend–frontend data synchronization
+- [ ] 成分股重疊分析整合（本機雛形未推送）/ Holdings overlap integration (local prototype only)
+- [ ] 歷史價格、共同交易日對齊與回測 / Historical prices, calendar alignment, backtesting
+- [ ] 動態再平衡、風控與 Paper Trading / Rebalancing, risk controls, paper trading
+- [ ] LLM 分析輔助（尚未接入模型）/ LLM-assisted analytics (not yet integrated)
 
-- [x] TWSE MIS 行情 JSON 擷取、重試與基本驗證
-- [x] 折溢價計算、時效警示及 SQLite 去重
-- [x] 相關係數與報酬率計算函式
-- [x] pytest 與 GitHub Actions CI
-- [x] 配息月曆、可調本金、配置比例與可買股數試算
-- [x] GitHub Pages 靜態網站部署流程
-- [ ] 官方配息公告擷取：每股金額、除息日、**實際發放日**、公告日期與資料來源
-- [ ] 前後端資料同步、行情日期驗證與快取
-- [ ] ETF 成分股來源整理及持股重疊度分析（本機雛形尚未推送）
-- [ ] 歷史價格、共同交易日對齊、相關性報告與回測
-- [ ] 資產配置風險限制、再平衡策略及 Paper Trading
-- [ ] LLM 分析輔助與結構化輸出（尚未接入任何模型）
+## 10. 已知限制 | Known Limitations
 
-## 10. Known Limitations
+- **資料來源 / Data sources:** 可能延遲、缺漏或變更；尚無獨立 TPEx 備援。 / Public endpoints may change; no independent TPEx fallback.
+- **資料時間 / Freshness:** 尚未整合完整台股休市日曆或驗證市價與估計淨值同步性。 / No comprehensive holiday calendar or cross-field timestamp validation.
+- **配息試算 / Dividend model:** 依手動價格及配息假設計算，不代表未來實際收入。 / Calculations use manual assumptions, not guaranteed future payments.
+- **成本 / Costs:** 尚未納入交易手續費、稅費及股價變化。 / Fees, taxes, and price changes are excluded.
+- **策略 / Strategies:** 尚無實盤交易、完整歷史回測或 LLM 決策引擎。 / No live trading, full backtesting, or LLM decision engine.
 
-- 資料端點可能變動；目前無獨立 TPEx 備援行情來源。
-- 一般交易時段與資料時間檢查尚未涵蓋完整台股休市日曆，也未保證市價與估計淨值同步。
-- 配息月曆使用**手動參考價格及配息假設**，不能作為官方配息預告或保證收入。
-- 可買股數為整數股估算，未計入手續費、稅費或除息後價格變動。
-- 股息不是總報酬；高配息不代表更高的實際投資績效。
-- 專案目前沒有真實交易、實盤回測結果或 LLM 自動決策功能。
+## 免責聲明 | Disclaimer
 
-## Disclaimer
-
-本工具僅供個人 ETF 資料研究與監控，不構成投資建議。實際投資風險由使用者自行承擔。
+本工具僅供個人 ETF 資料研究與監控，不構成投資建議；實際投資風險由使用者自行承擔。  
+For research and educational purposes only. Not investment advice; users are responsible for their own investment decisions and risks.
