@@ -177,9 +177,9 @@ The static frontend can be opened locally without a build process or application
 - **成本 / Costs:** 尚未納入交易手續費、稅費及股價變化。 / Fees, taxes, and price changes are excluded.
 - **策略 / Strategies:** 尚無實盤交易、完整歷史回測或 LLM 決策引擎。 / No live trading, full backtesting, or LLM decision engine.
 
-## Author | Ying-Siou Hong
-
 ## 免責聲明 | Disclaimer
 
 本工具僅供個人 ETF 資料研究與監控，不構成投資建議；實際投資風險由使用者自行承擔。  
 For research and educational purposes only. Not investment advice; users are responsible for their own investment decisions and risks.
+
+## Author | Ying-Siou Hong
