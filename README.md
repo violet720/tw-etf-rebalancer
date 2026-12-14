@@ -40,7 +40,7 @@
 - **資料時效檢查：** 檢查來源日期／時間、是否超過 10 分鐘，以及是否處於一般台股交易時段。
 - **警示規則：** 通過基本時間檢查後，若溢價率超過 1%，在終端機印出警示；**不會執行買賣**。
 - **SQLite 歷史紀錄：** 保存價格、估計淨值、折溢價、來源時間與資料狀態，避免相同 ETF、相同來源時間重複寫入。
-- **單元測試與 CI：** 使用 `pytest` 測試計算、時間驗證和資料庫去重，並以 GitHub Actions 自動執行測試。
+- **統計分析基礎：** 新增每日簡單報酬率及皮爾森相關係數計算函式，含輸入檢查；目前尚未串接歷史收盤價與共同交易日對齊。\n- **單元測試與 CI：** 使用 `pytest` 測試計算、時間驗證和資料庫去重，並以 GitHub Actions 自動執行測試。
 
 ## 系統流程
 
@@ -72,7 +72,7 @@ scripts/
 src/etf_monitor/
   collectors/twse.py                 # TWSE MIS 資料擷取
   analytics/premium.py               # 折溢價計算
-  analytics/data_quality.py          # 日期與時效檢查
+  analytics/data_quality.py          # 日期與時效檢查\n  analytics/correlation.py           # 日報酬率、皮爾森相關係數
   storage/database.py                # SQLite 寫入及去重
 tests/                                # 單元測試
 .github/workflows/tests.yml           # 自動化測試
@@ -109,8 +109,8 @@ python scripts/phase1_fetch.py
 - [x] 折溢價計算與基本溢價提示
 - [x] 資料時效檢查
 - [x] SQLite 儲存與去重
-- [x] pytest 與 GitHub Actions CI
-- [ ] **成分股重疊分析：** 本機已開發計算函式，正在整理投信持股資料來源；尚未合併到此 GitHub 版本
+- [x] pytest 與 GitHub Actions CI\n- [x] 日報酬率與皮爾森相關係數計算函式及單元測試
+- [ ] 歷史價格擷取、共同交易日對齊及 ETF 相關性報告\n- [ ] **成分股重疊分析：** 本機已開發計算函式，正在整理投信持股資料來源；尚未合併到此 GitHub 版本
 - [ ] 自動抓取 00878／00919 成分股及權重，建立日期與來源驗證
 - [ ] 動態再平衡與風險規則
 - [ ] LLM API／AI Agent：以工具呼叫讀取分析結果、輸出結構化摘要，尚未實作
