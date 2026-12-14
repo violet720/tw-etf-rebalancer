@@ -2,107 +2,77 @@
 
 **Taiwan ETF Monitoring & Rebalancing System**
 
-## 一、專案介紹
+使用 Python 整理台灣 ETF 行情，計算折溢價、檢查資料時效，並把結果存進 SQLite。專案先把資料管線和測試做好，再逐步加入成分股分析、再平衡與 AI 輔助分析。
 
-本專案以 Python 開發台灣 ETF 金融數據監控系統，整合行情資料擷取、折溢價分析、資料品質驗證、SQLite 歷史儲存及自動化測試。
+目前是**研究用的唯讀工具**，不會連接券商進行真實交易。
 
-開發目標是建立一套具備模組化架構、資料可追溯性與風險管理設計的金融科技系統，並逐步擴展至 AI 輔助分析及模擬交易。
+## 追蹤標的
 
-目前以研究及 Paper Trading 系統開發為主，不涉及真實自動交易。
+| ETF | 類型 | 規劃配置 |
+| --- | --- | ---: |
+| 0050 元大台灣50 | 台股市值型 | 40% |
+| 00878 國泰永續高股息 | 台股高股息 | 20% |
+| 00919 群益台灣精選高息 | 台股高股息 | 20% |
+| 00937B 群益ESG投等債20+ | 債券 ETF（TPEx 上櫃） | 20% |
 
-## 二、追蹤標的
+配置比例是未來量化引擎的測試參數，目前尚未實作自動再平衡。
 
-| ETF 代號 | ETF 名稱 | 目標配置 |
-|---|---|---|
-| 0050 | 元大台灣50 | 40% |
-| 00878 | 國泰永續高股息 | 20% |
-| 00919 | 群益台灣精選高息 | 20% |
-| 00937B | 群益ESG投等債20+ | 20% |
+## 已實作
 
-上述比例為未來再平衡引擎的預設研究參數，並非已啟用的交易策略。
+- **行情擷取**：透過 `httpx` 讀取 TWSE MIS 的 ETF 彙整資料，尋找四檔 ETF 的市場價格與估計淨值；其中包含上櫃 ETF，但尚無獨立 TPEx 備援來源。
+- **折溢價計算**：將計算邏輯獨立於 `analytics/premium.py`，對無效數值回傳 `None`。
+- **資料時間檢查**：解析來源日期與時間，辨識過期資料；目前是基本交易時段判斷，還沒有完整台股休市日曆。
+- **SQLite 儲存**：儲存行情與擷取時間，透過 `(code, source_time)` 唯一索引和衝突略過機制避免重複行情。
+- **單元測試與 CI**：使用 `pytest` 驗證折溢價、資料時間與資料庫去重；GitHub Actions 在推送程式碼時執行測試。
 
-## 三、目前已實作功能
+## 技術與目錄
 
-- ETF 市價與估計淨值資料擷取
-- 折溢價率自動計算
-- 行情資料時間驗證
-- SQLite 歷史資料儲存
-- 相同 ETF 與行情時間的重複資料防護
-- pytest 單元測試
-- GitHub Actions 自動化測試設定
+| 用途 | 技術 |
+| --- | --- |
+| 開發語言 | Python |
+| HTTP 資料擷取 | httpx |
+| 資料儲存 | SQLite（sqlite3） |
+| 自動化測試 | pytest |
+| 版本管理與 CI | Git、GitHub Actions |
 
-目前使用 TWSE MIS 彙整資料取得上市及上櫃 ETF 資訊，尚未實作獨立 TPEx 備援來源。
-
-## 四、技術架構
-
-**程式語言：** Python
-
-**資料擷取：** httpx
-
-**資料分析：** Python 自訂量化函式
-
-**資料儲存：** SQLite
-
-**自動化測試：** pytest
-
-**版本管理：** Git / GitHub
-
-**持續整合：** GitHub Actions
-
-### 模組化設計
-
-- `collectors/`：行情資料擷取
-- `analytics/`：折溢價與資料品質分析
-- `storage/`：資料庫存取
-- `tests/`：單元測試
-- `scripts/`：程式執行入口
-
-## 五、專案執行方式
-
-安裝依賴套件：
-
-```bash
-pip install -r requirements.txt
-pip install pytest
+```text
+scripts/phase1_fetch.py               # 行情監控入口
+src/etf_monitor/collectors/twse.py    # 抓取 ETF 資料
+src/etf_monitor/analytics/premium.py  # 折溢價計算
+src/etf_monitor/analytics/data_quality.py  # 時間驗證
+src/etf_monitor/storage/database.py   # SQLite 寫入、資料去重
+tests/                                # 單元測試
+.github/workflows/tests.yml           # GitHub Actions
 ```
 
-啟動行情監控：
+## 本機執行
 
 ```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python -m pip install pytest
+python -m pytest tests/ -v
 python scripts/phase1_fetch.py
 ```
 
-執行單元測試：
+**注意：** 行情腳本目前需要先在 `data/etf_monitor.db` 建立 `etf_prices` 資料表和 `(code, source_time)` 唯一索引；資料庫初始化尚未封裝成一鍵執行指令。執行腳本會存取外部行情資料，測試則使用模擬資料。原始行情可能延遲或缺漏。
 
-```bash
-python -m pytest tests/ -v
-```
+## 開發進度
 
-首次使用前須建立 SQLite 資料表及唯一性索引。
+- [x] 四檔 ETF 的基本行情擷取與折溢價計算
+- [x] 基礎資料時效檢查
+- [x] SQLite 寫入與重複資料防護
+- [x] pytest 單元測試與 GitHub Actions
+- [ ] 完整交易日曆、報價來源與淨值同步驗證
+- [ ] **00878／00919 成分股重疊分析**：本機正在開發，尚未合併至這個 GitHub 版本
+- [ ] 動態再平衡與風險規則
+- [ ] LLM API／AI Agent：規劃整合資料查詢工具及結構化分析輸出，尚未接入
+- [ ] Paper Trading 模擬下單
+- [ ] Streamlit 儀表板
 
-## 六、開發進度
+LLM 的角色會是**分析輔助**；未來即使加入模型，也由獨立風控規則確認交易條件，不讓模型直接決定真實下單。
 
-- [x] ETF 資料擷取
-- [x] 折溢價計算
-- [x] 基本資料品質驗證
-- [x] SQLite 資料儲存
-- [x] 重複資料防護
-- [x] 單元測試
-- [ ] 完整行情時間與來源一致性驗證
-- [ ] ETF 成分股重疊分析
-- [ ] 動態資產再平衡引擎
-- [ ] AI Agent 決策輔助
-- [ ] Paper Trading 模擬交易
-- [ ] Streamlit 互動式儀表板
+## 資料與使用限制
 
-## 七、專案定位
-
-本專案著重於金融資料工程、量化分析、軟體模組化與 AI 系統整合。
-
-未來將以資料驗證、風險控制及可解釋性為核心，建立可測試、可維護且可擴充的金融科技應用。
-
-## 免責聲明
-
-本專案僅供軟體工程、金融數據研究及教育用途，不構成任何投資建議。
-
-所有行情資料可能存在延遲、缺漏或其他異常，不應直接作為真實交易依據。
+本專案用於金融資料工程與軟體開發練習，不提供個人化投資建議，也不執行真實交易。TWSE MIS 網站資料介面可能調整；若價格、估計淨值或時間資訊不完整，應避免將結果當作即時交易依據。
