@@ -1,6 +1,6 @@
 # 台股 ETF 監控與配息現金流規劃系統
 
-[線上網站](https://violet720.github.io/tw-etf-rebalancer/)
+[ETF Website](https://violet720.github.io/tw-etf-rebalancer/)
 
 ![Python](https://img.shields.io/badge/Python-3.11%20%7C%203.12-3776AB?logo=python&logoColor=white)
 ![JavaScript](https://img.shields.io/badge/JavaScript-Frontend-F7DF1E?logo=javascript&logoColor=black)
