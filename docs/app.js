@@ -14,7 +14,7 @@ function render(){
  el("total").textContent=money(sum);el("average").textContent=money(sum/12);
  const principal=Number(el("principal").value);
  el("yield").textContent=Number.isFinite(principal)&&principal>0?(sum/principal*100).toFixed(2)+"%":"—";
- el("covered").textContent=totals.filter((v,i)=>counts[i]>0).length+" / 12";
+ el("covered").textContent=totals.filter(v=>v>0).length+" / 12";
  const calendar=el("calendar");calendar.replaceChildren();
  for(let i=0;i<12;i++){const box=document.createElement("div");box.className="month"+(counts[i]?" filled":"");const label=document.createElement("span");label.textContent=(i+1)+" 月";const amount=document.createElement("b");amount.textContent=money(totals[i]);const count=document.createElement("small");count.textContent=counts[i]?counts[i]+" 筆規劃配息":"尚未規劃";box.append(label,amount,count);calendar.append(box)}
  const list=el("list");list.replaceChildren();
@@ -87,12 +87,12 @@ function calculateSim(){
   if(!Number.isFinite(ratio)||ratio<0||ratio>100){el("sim-status").textContent=row.code+" 配置比例必須介於 0～100%。";return null}
   sumRatio+=ratio;
   if(ratio===0){sharesEl.textContent="0 股";calculated.push({...row,shares:0,months:[]});continue}
-  if(String(row.price).trim()===""||!Number.isFinite(price)||price<=0){sharesEl.textContent="—";continue}
+  if(String(row.price).trim()===""||!Number.isFinite(price)||price<=0){sharesEl.textContent="—";calculated.push({...row,shares:0});continue}
   const shares=Math.floor((principal*ratio/100)/price);
   if(!Number.isSafeInteger(shares)){el("sim-status").textContent="本金或市價過大，無法安全計算股數。";return null}
   sharesEl.textContent=shares.toLocaleString("zh-TW")+" 股";
   spent+=shares*price;
-  calculated.push({...row,shares,months:[],dividend:Number.isFinite(dividend)&&dividend>=0?dividend:0});
+  calculated.push({...row,shares});
   if(String(row.dividend).trim()!==""&&Number.isFinite(dividend)&&dividend>=0){
     try{const months=parseMonths(row.months);yearDividend+=shares*dividend*months.length;}catch{}
   }
@@ -100,7 +100,7 @@ function calculateSim(){
  el("sim-spent").textContent=money(spent);el("sim-left").textContent=money(Math.max(0,principal-spent));el("sim-dividend").textContent=money(yearDividend);
  if(sumRatio>100.00001){el("sim-status").textContent="配置比例合計超過 100%，請調整。";return null}
  if(Math.abs(sumRatio-100)>0.00001){el("sim-status").textContent="配置比例目前合計 "+sumRatio.toFixed(1)+"%，未分配部分保留現金。";}
- else{el("sim-status").textContent="這是手動價格試算，尚未串接即時報價。";}
+ else{el("sim-status").textContent="價格為參考值；配息與發放月份仍須手動設定。";}
  return calculated;
 }
 el("principal").addEventListener("input",calculateSim);
@@ -127,3 +127,30 @@ el("sim-apply").addEventListener("click",()=>{
  el("calendar").scrollIntoView({behavior:"smooth",block:"start"});
 });
 renderSimRows();calculateSim();
+
+/* Published quote snapshot; never overwrite existing user inputs automatically. */
+let marketSnapshot = null;
+async function loadQuoteSnapshot(){
+ const status=el("quote-status"),button=el("quote-fill");
+ button.disabled=true;
+ try{
+  const response=await fetch("./quotes.json",{cache:"no-cache"});
+  if(!response.ok)throw Error("unavailable");
+  const data=await response.json();
+  const quotes=Object.entries(data.quotes||{}).filter(([code,q])=>SIM_DEFAULTS.some(r=>r.code===code)&&Number.isFinite(q.price)&&q.price>0&&Number.isFinite(Date.parse(q.source_time))&&Date.parse(q.source_time)<=Date.now()+60000&&Date.now()-Date.parse(q.source_time)<=7*86400000);
+  marketSnapshot=Object.fromEntries(quotes);
+  if(!quotes.length)throw Error("no valid quotes");
+  status.textContent="TWSE MIS 參考行情（非即時）："+quotes.map(([code,q])=>code+" "+q.price+" 元｜"+q.source_time.replace("T"," ").slice(0,16)).join("；");
+  button.disabled=false;
+ }catch{
+  status.textContent="目前沒有可用的行情快照，請手動輸入價格。";
+ }
+}
+el("quote-fill").addEventListener("click",()=>{
+ if(!marketSnapshot)return;
+ if(!confirm("使用已發布的參考行情取代有資料的標的價格？配息及配置比例不變。"))return;
+ for(const row of simRows){const q=marketSnapshot[row.code];if(q)row.price=String(q.price)}
+ try{localStorage.setItem(SIM_KEY,JSON.stringify(simRows))}catch{}
+ renderSimRows();calculateSim();
+});
+loadQuoteSnapshot();

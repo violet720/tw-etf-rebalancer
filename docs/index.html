@@ -12,7 +12,9 @@
 <section class="panel capital-panel"><h2>🌸 我的預設投入本金</h2><label for="principal" class="capital-label">投資預算（新台幣）</label><input id="principal" aria-label="投資預算（新台幣）" type="number" min="1" step="1000" value="100000" inputmode="numeric"><p class="hint">預設 NT$100,000，可自由調整。下方可以依配置比例與手動參考市價計算可買股數；也能直接輸入實際持股。所有試算都不會扣款或下單。</p></section>
 <section class="panel simulation-panel">
 <h2>🌸 本金配置試算</h2>
-<p class="hint">依上方預算分配到四檔 ETF。請自行填入參考市價、每次預估每股配息及發放月份（例：2,5,8,11）。<strong>市價不是即時報價，配息月份也不是官方保證。</strong></p>
+<p class="hint">依上方預算分配到四檔 ETF。可帶入最近參考行情或手動輸入市價，再填每次預估每股配息及發放月份（例：2,5,8,11）。<strong>市價不是即時報價，配息月份也不是官方保證。</strong></p>
+<p class="hint" id="quote-status" role="status">讀取行情快照中…</p>
+<button type="button" id="quote-fill" disabled>帶入最近參考行情</button>
 <div class="sim-scroll"><table class="sim-table"><thead><tr><th>ETF / 配置</th><th>參考市價</th><th>每次配息／股</th><th>發放月份</th><th>預估股數</th></tr></thead><tbody id="sim-body"></tbody></table></div>
 <p id="sim-status" class="hint" role="status">填入參考市價後，就會估算可買股數。</p>
 <div class="sim-result"><span>預估投入：<strong id="sim-spent">—</strong></span><span>預估剩餘：<strong id="sim-left">—</strong></span><span>年度預估股息：<strong id="sim-dividend">—</strong></span></div>

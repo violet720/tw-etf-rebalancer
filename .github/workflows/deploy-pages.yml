@@ -5,6 +5,10 @@ on:
     paths:
       - "docs/**"
       - ".github/workflows/deploy-pages.yml"
+      - "scripts/build_quotes.py"
+      - "src/etf_monitor/collectors/twse.py"
+  schedule:
+    - cron: "0 8 * * 1-5"
   workflow_dispatch:
 permissions:
   contents: read
@@ -22,6 +26,13 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install quote collector
+        run: python -m pip install "httpx>=0.27,<1"
+      - name: Build reference quote snapshot
+        run: python scripts/build_quotes.py
       - name: Set up Pages
         uses: actions/configure-pages@v5
       - name: Upload static site

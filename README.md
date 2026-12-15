@@ -45,7 +45,7 @@ A static, browser-based planner built with HTML, CSS, and vanilla JavaScript.
 - **股數試算:** 依**手動參考市價**計算整數股數、預估投入金額與剩餘資金。
 - **配息試算:** 輸入每股配息、發放月份，將結果帶入月曆；也支援逐筆手動新增與刪除。 
 - **本機儲存:** 使用瀏覽器 `localStorage` 保存輸入資料，不需使用者帳號。
-**重要 / Important:** 網站的市價、配息金額與月份目前由使用者提供，**非即時行情或官方配息預測**；網站尚未串接 Python 資料庫。  
+**重要 / Important:** 網站的參考市價可帶入行情快照或手動輸入；配息金額與月份仍由使用者提供，**非即時行情或官方配息預測**；網站透過部署時產生的 JSON 行情快照取得參考市價，尚未直接串接 SQLite。  
 
 
 ### C. 統計與測試 | Statistics & Testing
@@ -55,12 +55,18 @@ A static, browser-based planner built with HTML, CSS, and vanilla JavaScript.
 - `pytest`：測試金融計算、資料時間、去重與統計函式。 
 - **GitHub Actions:** Python 3.11 / 3.12 持續整合測試及 GitHub Pages 部署工作流程。
 
+### 行情快照與自動更新
+
+新增 `scripts/build_quotes.py`，沿用 TWSE MIS JSON 擷取模組，驗證價格及來源時間後輸出 `docs/quotes.json`。GitHub Actions 設定於週一至週五臺灣時間 16:00 排程擷取與部署（實際執行可能延遲，未整合休市日曆）。前端顯示每檔資料來源時間，使用者可主動帶入參考市價，不會自動覆蓋原本設定。缺漏、異常或超過七日的行情不帶入；擷取失敗時保留手動模式。此快照不是即時行情，也尚未取得官方配息發放日期。新增快照驗證單元測試，實際排程及來源連線結果仍須確認。
+
 ## 3. 系統架構 | System Architecture
 
 ```mermaid
 flowchart TD
     A["TWSE MIS · Public JSON"] --> B["Python / httpx"]
     B --> C["Parse & Validate"]
+    C --> Q["Dated quote snapshot"]
+    Q --> H
     C --> D["Premium & Timestamp Analysis"]
     D --> E[("SQLite")]
     D --> F["Terminal Alerts"]
@@ -70,7 +76,7 @@ flowchart TD
     J --> K[("Browser localStorage")]
 ```
 
-**目前為兩條獨立資料流程 / Current architecture:** Python 行情處理與瀏覽器配息試算尚未整合。  
+**目前架構：** Python 行情透過部署產生的 JSON 快照提供給瀏覽器；配息資料與 SQLite 尚未直接整合。  
 
 ## 4. 計算模型 | Calculation Logic
 
@@ -119,7 +125,7 @@ flowchart TD
 
 圖：實際操作畫面，記錄本金配置、每股配息、發放月份及預估股息；配息輸入值為模擬參數。
 
-**待修正問題：** 0050 已輸入發放月份，畫面仍顯示尚未填寫的提示。需確認是否為驗證狀態未更新，並測試套用至月曆的流程。本次尚不能認定完整端對端流程通過。
+**問題追蹤：** 0050 已輸入發放月份卻顯示未填寫，原因為試算結果覆蓋原始月份欄位。已修正欄位傳遞，尚待瀏覽器重新驗證。本次尚不能認定完整端對端流程通過。
 
 ### 操作觀察與改善需求
 
