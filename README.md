@@ -14,7 +14,8 @@
 
 ## 1. 開發動機 | Problem Statement
 
-因為自己平常投資 ETF，希望把行情、折溢價、成分股與配息日期整理成可重複執行的分析流程，而不是在不同網站逐一查詢。  
+因為自己平常有投資ETF，希望把行情、折溢價、成分股與配息日期整理成可重複執行的分析流程，而不是在不同網站逐一查詢。
+此外，也想透過股息發放月曆的方法，計算每月的配息，讓每月都有股息入帳。  
 
 目前聚焦三個問題:
 
@@ -254,13 +255,6 @@ python scripts/phase1_fetch.py
 - **成本 / Costs:** 尚未納入交易手續費、稅費及股價變化。 
 - **策略 / Strategies:** 尚無實盤交易、完整歷史回測或 LLM 決策引擎。
 
-## 免責聲明 | Disclaimer
-
-本工具僅供個人 ETF 資料研究與監控，不構成投資建議；實際投資風險由使用者自行承擔📈。  
-For research and educational purposes only. Not investment advice; users are responsible for their own investment decisions and risks.
-
-## Author | Ying-Siou Hong
-
 ### 官方配息資料解析（開發中）
 
 已建立證交所配息清單解析器與人工測試案例，分別保存除息日、基準日、發放日及每股配息。尚未驗證實際來源回應及上櫃資料，未串接網站月曆。詳見 [配息資料設計](docs/dividend-data.md)。
@@ -276,3 +270,11 @@ For research and educational purposes only. Not investment advice; users are res
 以四檔 ETF 的整數股數為決策變數，限制總支出不超過本金、單檔投入不超過本金的指定比例，以及月平均模擬股息不低於目標。目標函數為十二個月現金流母體變異數最小化，與最小化標準差等價。第一版以 5 個百分點為配置搜尋間距，各配置比例換算股數時無條件捨去，允許現金保留。列舉所有符合網格限制的組合，變異數相同時優先選擇月均較高者；不能保證完整整數股數空間的全域最佳解。
 
 百萬元人工參數案例、目標月均 5,000 元、單檔上限 50%：搜尋 7766 組，5739 組達標；網格內最佳解的預算配置為 35 / 5 / 10 / 50%，月均 5067.07 元，標準差 1420.17 元。僅為數學模型驗證，不代表實際投資建議；未納入價格風險、稅費及配息不確定性。完整混合整數二次規劃求解及真實歷史配息仍待開發。
+
+## 免責聲明 | Disclaimer
+
+本工具僅供個人 ETF 資料研究與監控，不構成投資建議；實際投資風險由使用者自行承擔📈。  
+For research and educational purposes only. Not investment advice; users are responsible for their own investment decisions and risks.
+＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿
+
+## Author | Ying-Siou Hong
