@@ -2,7 +2,7 @@
 
 以 **Python 資料擷取、金融數據驗證與統計分析**為基礎，搭配 **GitHub Pages 配息試算前端**，研究 ETF 折溢價、資產配置及每月現金流。  
 
-> **專案狀態 / Status:** Prototype & Research — 僅供研究與模擬，不自動下單。 / Research and simulation only; no live order execution.
+> **專案狀態 / Status:** Prototype & Research — 僅供研究與模擬，不自動下單。 
 
 ![Python](https://img.shields.io/badge/Python-3.11%20%7C%203.12-3776AB?logo=python&logoColor=white)
 ![SQLite](https://img.shields.io/badge/SQLite-003B57?logo=sqlite&logoColor=white)
@@ -51,10 +51,10 @@ Prices and dividend assumptions are user-supplied, not live quotes or guaranteed
 
 ### C. 統計與測試 | Statistics & Testing
 
-- `daily_returns()`：由歷史價格序列計算簡單報酬率。 / Compute simple returns from price sequences.
-- `pearson_correlation()`：計算已對齊資料的皮爾森相關係數；尚無自動歷史價格與交易日對齊。 / Compute Pearson correlation for aligned return series; data alignment is not automated.
-- `pytest`：測試金融計算、資料時間、去重與統計函式。 / Unit tests for calculations, freshness checks, deduplication, and statistics.
-- **GitHub Actions:** Python 3.11 / 3.12 持續整合測試及 GitHub Pages 部署工作流程。 / CI testing and static-site deployment workflows.
+- `daily_returns()`：由歷史價格序列計算簡單報酬率。 
+- `pearson_correlation()`：計算已對齊資料的皮爾森相關係數；尚無自動歷史價格與交易日對齊。
+- `pytest`：測試金融計算、資料時間、去重與統計函式。 
+- **GitHub Actions:** Python 3.11 / 3.12 持續整合測試及 GitHub Pages 部署工作流程。
 
 ## 3. 系統架構 | System Architecture
 
@@ -72,7 +72,6 @@ flowchart TD
 ```
 
 **目前為兩條獨立資料流程 / Current architecture:** Python 行情處理與瀏覽器配息試算尚未整合。  
-The backend market-data pipeline and frontend planner currently operate independently.
 
 ## 4. 計算模型 | Calculation Logic
 
@@ -86,11 +85,10 @@ The backend market-data pipeline and frontend planner currently operate independ
 | 股息／本金 / Dividend-to-capital ratio | `annual_dividend / principal × 100%` | **非總報酬率 / Not total return** |
 
 未計交易手續費、稅費、配息異動或股價波動。  
-Transaction fees, taxes, distribution changes, and price movements are excluded.
 
 ## 操作案例與手動驗證
 
-2026 年 12 月 15 日，我實際操作 GitHub Pages 本金配置試算介面，以 NT$100,000 為模擬本金，手動輸入四檔 ETF 的配置比例及參考市價，並核對預估股數是否符合整數股計算公式。
+2026 年 12 月 15 日，我藉由實際操作 GitHub Pages 本金配置試算介面，以 NT$100,000 為模擬本金，手動輸入四檔 ETF 的配置比例及參考市價，並核對預估股數是否符合整數股計算公式。
 
 | ETF | 配置比例 | 參考市價（元） | 預估股數 |
 | --- | ---: | ---: | ---: |
@@ -120,8 +118,7 @@ Transaction fees, taxes, distribution changes, and price movements are excluded.
 | 00919 | 群益台灣精選高息 | 20% |
 | 00937B | 群益ESG投等債20+ | 20% |
 
-上述比例僅用於配置試算，不代表交易建議。 / Allocation weights are research defaults, not trading recommendations.
-
+上述比例僅用於配置試算，不代表交易建議。 
 ## 6. 技術堆疊 | Tech Stack
 
 | Layer / 層級 | Technology / 技術 |
@@ -172,10 +169,8 @@ python scripts/phase1_fetch.py
 ```
 
 **注意 / Setup limitation:** 首次寫入 SQLite 前，須先建立 `etf_prices` 資料表及 `(code, source_time)` 唯一索引；目前未提供自動建表指令。  
-Create the database schema and unique index before running the collector; automatic initialization is not yet available.
 
 前端 / Frontend：`docs/index.html` 可直接由瀏覽器開啟，不需要建置工具或後端服務。  
-The static frontend can be opened locally without a build process or application server.
 
 ## 9. 開發進度 | Roadmap
 
@@ -194,11 +189,11 @@ The static frontend can be opened locally without a build process or application
 
 ## 10. 已知限制 | Known Limitations
 
-- **資料來源 / Data sources:** 可能延遲、缺漏或變更；尚無獨立 TPEx 備援。 / Public endpoints may change; no independent TPEx fallback.
-- **資料時間 / Freshness:** 尚未整合完整台股休市日曆或驗證市價與估計淨值同步性。 / No comprehensive holiday calendar or cross-field timestamp validation.
-- **配息試算 / Dividend model:** 依手動價格及配息假設計算，不代表未來實際收入。 / Calculations use manual assumptions, not guaranteed future payments.
-- **成本 / Costs:** 尚未納入交易手續費、稅費及股價變化。 / Fees, taxes, and price changes are excluded.
-- **策略 / Strategies:** 尚無實盤交易、完整歷史回測或 LLM 決策引擎。 / No live trading, full backtesting, or LLM decision engine.
+- **資料來源 / Data sources:** 可能延遲、缺漏或變更；尚無獨立 TPEx 備援。 
+- **資料時間 / Freshness:** 尚未整合完整台股休市日曆或驗證市價與估計淨值同步性。
+- **配息試算 / Dividend model:** 依手動價格及配息假設計算，不代表未來實際收入。 
+- **成本 / Costs:** 尚未納入交易手續費、稅費及股價變化。 
+- **策略 / Strategies:** 尚無實盤交易、完整歷史回測或 LLM 決策引擎。
 
 ## 免責聲明 | Disclaimer
 
