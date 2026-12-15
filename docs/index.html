@@ -27,6 +27,14 @@
 <div class="stat"><span class="small">月平均預估</span><strong id="average">NT$0</strong></div>
 <div class="stat"><span class="small">年度股息 ÷ 預設本金</span><strong id="yield">0.00%</strong></div>
 </section>
+<section class="panel"><h2>每月現金流統計分析</h2><p class="hint">以配息月曆的完整 12 個月份為母體，包含零收入月份。套用本金試算後自動更新。</p>
+<div class="stats"><div class="stat"><span class="small">月平均股息</span><strong id="cf-mean">—</strong></div>
+<div class="stat"><span class="small">母體變異數（元²）</span><strong id="cf-variance">—</strong></div>
+<div class="stat"><span class="small">母體標準差</span><strong id="cf-sd">—</strong></div>
+<div class="stat"><span class="small">變異係數（CV）</span><strong id="cf-cv">—</strong></div>
+<div class="stat"><span class="small">最低月收入</span><strong id="cf-min">—</strong></div>
+<div class="stat"><span class="small">最高月收入</span><strong id="cf-max">—</strong></div></div>
+<div id="cf-chart" class="cf-chart" aria-label="十二個月現金流分布"></div><p id="cf-note" class="hint" role="status"></p></section>
 <div class="layout"><div>
 <section class="panel"><h2>🌷 12 個月配息月曆</h2><p class="hint">依發放月份彙整，不是除息月份。所有金額都來自手動輸入，非即時官方公告。</p><div class="months" id="calendar"></div></section>
 <section class="panel"><h2>📒 配息紀錄清單</h2><p class="hint">一筆代表一次預計配息。季配標的可以分四次新增。</p><div id="list"></div></section>
@@ -48,4 +56,5 @@
 </div></div>
 <footer>Violet's ETF Lab · <a href="https://github.com/violet720/tw-etf-rebalancer">GitHub 原始碼</a><br>本工具僅供個人 ETF 資料研究與監控，不構成投資建議。實際投資風險由使用者自行承擔。</footer>
 </main>
+<script src="./cashflow.js" defer></script>
 <script src="./app.js" defer></script></body></html>

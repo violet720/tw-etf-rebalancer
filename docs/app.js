@@ -7,9 +7,36 @@ el("principal").addEventListener("input",()=>{const value=Number(el("principal")
 try{const stored=JSON.parse(localStorage.getItem(KEY)||"[]");if(Array.isArray(stored)){records=stored.filter(x=>x&&typeof x.code==="string"&&Number.isInteger(x.month)&&x.month>=1&&x.month<=12&&Number.isFinite(x.shares)&&x.shares>0&&Number.isFinite(x.perShare)&&x.perShare>=0)}}catch{}
 function money(v){return formatter.format(v)}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(records))}catch{el("message").textContent="無法保存至瀏覽器，資料僅在目前頁面有效。"}}
+
+function renderCashflowStats(totals, count){
+ const ids=["cf-mean","cf-variance","cf-sd","cf-cv","cf-min","cf-max"];
+ const chart=el("cf-chart");chart.replaceChildren();
+ try{
+  if(!count)throw Error("empty");
+  const s=cashflowStatistics(totals);
+  const display=[money(s.mean),s.variance.toLocaleString("zh-TW",{maximumFractionDigits:2}),money(s.sd),s.cv===null?"—":(s.cv*100).toFixed(2)+"%",money(s.min),money(s.max)];
+  ids.forEach((id,i)=>el(id).textContent=display[i]);
+  const peak=Math.max(1,s.max);
+  totals.forEach((value,i)=>{
+   const row=document.createElement("div");row.className="cf-row";
+   const label=document.createElement("span");label.textContent=(i+1)+" 月";
+   const track=document.createElement("div");track.className="cf-track";
+   const bar=document.createElement("div");bar.className="cf-bar";bar.style.width=(value/peak*100)+"%";
+   const marker=document.createElement("div");marker.className="cf-marker";marker.style.left=(s.mean/peak*100)+"%";
+   const amount=document.createElement("span");amount.textContent=money(value);
+   track.append(bar,marker);row.append(label,track,amount);chart.append(row);
+  });
+  el("cf-note").textContent=s.mean===0?"全年模擬股息為零，變異係數無定義。":"統計包含零收入月份；虛線為月平均值。數值僅衡量此試算的現金流分布，不代表價格風險或未來收入。";
+ }catch{
+  ids.forEach(id=>el(id).textContent="—");
+  el("cf-note").textContent=count?"資料超出有效計算範圍。":"請先新增配息紀錄，或將本金試算結果加入月曆。";
+ }
+}
+
 function render(){
  const totals=Array(12).fill(0),counts=Array(12).fill(0);
  for(const r of records){totals[r.month-1]+=r.shares*r.perShare;counts[r.month-1]++}
+ renderCashflowStats(totals, records.length);
  const sum=totals.reduce((a,b)=>a+b,0);
  el("total").textContent=money(sum);el("average").textContent=money(sum/12);
  const principal=Number(el("principal").value);
