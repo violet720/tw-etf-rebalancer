@@ -1,7 +1,7 @@
 name: Cash flow statistics tests
 on:
   push:
-    paths: ["docs/cashflow.js", "docs/optimizer.js", "tests/test_optimizer.cjs", "docs/app.js", "tests/test_cashflow.cjs", ".github/workflows/cashflow-tests.yml"]
+    paths: ["docs/backtest.js", "docs/backtest-ui.js", "tests/test_backtest.cjs", "docs/cashflow.js", "docs/optimizer.js", "tests/test_optimizer.cjs", "docs/app.js", "tests/test_cashflow.cjs", ".github/workflows/cashflow-tests.yml"]
   pull_request:
   workflow_dispatch:
 permissions:
@@ -15,4 +15,4 @@ jobs:
         with:
           node-version: "22"
       - run: node --check docs/app.js
-      - run: node --test tests/test_cashflow.cjs tests/test_optimizer.cjs
+      - run: node --test tests/test_cashflow.cjs tests/test_optimizer.cjs tests/test_backtest.cjs

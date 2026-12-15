@@ -522,3 +522,17 @@ p_ix_i&\leq500{,}000\\
 For research and educational purposes only. Not investment advice; users are responsible for their own investment decisions and risks.
 
 ## Author | Ying-Siou Hong
+
+## 歷史回測實驗室（第一版）
+
+[線上回測介面](https://violet720.github.io/tw-etf-rebalancer/backtest.html)。比較原始、等權重、OR 人工案例與 0050 基準的固定初始配置。支援共同交易日還原價 CSV 匯入及人工測試資料；尚未實作自動歷史行情擷取，不宣稱已完成真實回測。
+
+| 公式名稱 | 計算方式 |
+| --- | --- |
+| 累積報酬率 | 期末資產 ÷ 初始本金 − 1 |
+| 年化報酬率（CAGR） | (期末資產 ÷ 初始本金) 的 1/持有年數 次方 − 1 |
+| 年化波動率 | 日報酬率樣本標準差 × √252 |
+| 夏普比率 | 日報酬平均 ÷ 日報酬樣本標準差 × √252（無風險利率假設為零） |
+| 最大回撤 | 各日 (歷史高點 − 當日資產) ÷ 歷史高點 的最大值 |
+
+以還原價作總報酬代理，分數單位近似、固定初始權重、未配置現金不計息，不另加股息，未計交易成本。OR 權重是既有人工案例；若權重使用回測期之後的資訊，只能解讀為事後情境比較，非樣本外驗證。CSV 須由使用者確認還原品質及共同交易日完整性。下一步為官方歷史資料管線、配息事件與樣本外驗證。
