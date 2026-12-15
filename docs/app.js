@@ -181,3 +181,48 @@ el("quote-fill").addEventListener("click",()=>{
  renderSimRows();calculateSim();
 });
 loadQuoteSnapshot();
+
+let orSolution=null;
+function orInputs(){
+ const budget=Number(el("principal").value),target=Number(el("or-target").value),cap=Number(el("or-cap").value);
+ const assets=simRows.map(r=>{
+  if(String(r.price).trim()===""||String(r.dividend).trim()==="")throw Error(r.code+" 尚未填入價格或配息");
+  return {price:Number(r.price),dividend:Number(r.dividend),months:parseMonths(r.months)};
+ });
+ return {budget,target,cap,assets};
+}
+function invalidateOR(){
+ orSolution=null;el("or-apply").disabled=true;el("or-result").replaceChildren();
+ el("or-status").textContent="輸入已變更，請重新搜尋。";
+}
+el("principal").addEventListener("input",invalidateOR);
+el("sim-body").addEventListener("input",invalidateOR);
+el("or-target").addEventListener("input",invalidateOR);
+el("or-cap").addEventListener("input",invalidateOR);
+el("quote-fill").addEventListener("click",invalidateOR);
+el("or-run").addEventListener("click",()=>{
+ invalidateOR();
+ try{
+  const input=orInputs(),result=optimizeCashflow(input.assets,input.budget,input.target,input.cap);
+  if(!result.best){el("or-status").textContent="在此網格內無符合條件的配置。已搜尋 "+result.tested+" 組，最高可達月均 "+money(result.maxMean)+"。";return}
+  const b=result.best;
+  orSolution={key:JSON.stringify(input),weights:b.weights};
+  el("or-status").textContent="已搜尋 "+result.tested+" 組，其中 "+result.feasible+" 組符合條件。";
+  const table=document.createElement("table");table.className="sim-table";
+  for(const row of [["ETF","預算配置","預估股數"],...simRows.map((r,i)=>[r.code,b.weights[i]+"%",b.shares[i].toLocaleString("zh-TW")])]){
+   const tr=document.createElement("tr");row.forEach(v=>{const td=document.createElement("td");td.textContent=v;tr.append(td)});table.append(tr)
+  }
+  const note=document.createElement("p");note.textContent="投入 "+money(b.cost)+"｜保留 "+money(input.budget-b.cost)+"｜月均 "+money(b.mean)+"｜母體標準差 "+money(b.sd)+"｜最低月 "+money(Math.min(...b.monthly));
+  el("or-result").append(table,note);el("or-apply").disabled=false;
+ }catch(e){el("or-status").textContent="請檢查所有四檔價格、配息、月份及最佳化限制。"+e.message}
+});
+el("or-apply").addEventListener("click",()=>{
+ try{
+  if(!orSolution||orSolution.key!==JSON.stringify(orInputs())){invalidateOR();return}
+  if(!confirm("套用模擬配置比例？不會變更配息月曆或下單。"))return;
+  simRows.forEach((r,i)=>r.ratio=orSolution.weights[i]);
+  try{localStorage.setItem(SIM_KEY,JSON.stringify(simRows))}catch{}
+  renderSimRows();calculateSim();
+  el("or-status").textContent="已套用比例；如需更新月曆，請另按加入月曆。";
+ }catch{invalidateOR()}
+});

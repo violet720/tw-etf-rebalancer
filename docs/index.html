@@ -21,6 +21,15 @@
 <button type="button" class="primary" id="sim-apply">將試算配息加入下方月曆</button>
 <p class="hint">以零股（1 股）估算，未計手續費、稅費及價格變動。套用時只取代四檔 ETF 的舊紀錄；不會下單，也不會動用資金。</p>
 </section>
+<section class="panel"><h2>作業研究｜現金流配置最佳化</h2>
+<p class="hint">沿用上方四檔 ETF 的參考價格、每股配息與發放月份，以 5% 配置網格搜尋。目標是達到月平均股息門檻，並最小化 12 個月現金流母體標準差。允許保留現金，不代表每月皆達標。</p>
+<label>目標月平均股息（元）<input id="or-target" type="number" min="1" step="1" value="5000"></label>
+<label>單一 ETF 配置上限（%）<input id="or-cap" type="number" min="5" max="100" step="5" value="50"></label>
+<button id="or-run" type="button" class="primary">搜尋模擬配置</button>
+<p id="or-status" role="status" class="hint">請先完成上方四檔 ETF 的試算參數。</p>
+<div id="or-result"></div>
+<button id="or-apply" type="button" disabled>套用配置比例至本金試算</button>
+<p class="hint">僅保證在指定 5% 網格及整數股數換算規則內找到最佳解；非完整整數二次規劃求解，不考慮價格波動、交易成本或未來配息變動。非投資建議。</p></section>
 <section class="stats">
 <div class="stat"><span class="small">年度預估股息</span><strong id="total">NT$0</strong></div>
 <div class="stat"><span class="small">涵蓋月份</span><strong id="covered">0 / 12</strong></div>
@@ -52,9 +61,10 @@
 <p class="hint"><strong>已實作：</strong>使用 Python、httpx 從 TWSE MIS 的 JSON 資料介面擷取 ETF 行情，解析市價、估計淨值與時間，計算折溢價並存入 SQLite。</p>
 <p class="hint"><strong>開發中：</strong>串接交易所與投信的配息公告／資料 API，擷取除息日、<strong>股息發放日</strong>與每股配息，經日期與來源驗證後自動更新月曆。</p>
 <p class="hint">目前這個月曆還沒有連線到配息爬蟲；金額和月份由使用者手動輸入。</p></section>
-<section class="panel"><h2>開發狀態</h2><p class="hint">第一版已支援本金配置試算、手動配息輸入、12 個月現金流統計與瀏覽器本機保存。</p><p class="hint">官方配息爬蟲、發放日期同步、總報酬比較與投資組合最佳化仍在開發規劃中。</p><p class="hint">注意：配息不是保證收入，歷史發放月份不保證未來相同，配息也不等於投資獲利。</p></section>
+<section class="panel"><h2>開發狀態</h2><p class="hint">第一版已支援本金配置試算、手動配息輸入、12 個月現金流統計與瀏覽器本機保存。</p><p class="hint">已新增配置網格最佳化；官方配息爬蟲、發放日期同步、總報酬比較與完整整數最佳化仍在開發規劃中。</p><p class="hint">注意：配息不是保證收入，歷史發放月份不保證未來相同，配息也不等於投資獲利。</p></section>
 </div></div>
 <footer>Violet's ETF Lab · <a href="https://github.com/violet720/tw-etf-rebalancer">GitHub 原始碼</a><br>本工具僅供個人 ETF 資料研究與監控，不構成投資建議。實際投資風險由使用者自行承擔。</footer>
 </main>
 <script src="./cashflow.js" defer></script>
+<script src="./optimizer.js" defer></script>
 <script src="./app.js" defer></script></body></html>
