@@ -7,13 +7,13 @@
 ![SQLite](https://img.shields.io/badge/SQLite-003B57?logo=sqlite&logoColor=white)
 ![GitHub Actions](https://img.shields.io/badge/GitHub_Actions-2088FF?logo=githubactions&logoColor=white)
 
-## 開發目的（Project Objective）
+## 開發目的
 
 因為自己平常有投資 ETF，希望透過資訊技術與數學模型，掌握固定本金下的年度配息收入及每月現金流，並建立可重複計算、比較及驗證的決策支援工具。
 
 本專案結合 Python 資料擷取、描述性統計、加權移動平均法與作業研究，協助使用者進行配息預估及資產配置分析，而非追求最高投資報酬或自動交易。
 
-## 要解決的問題（Problem Statement）
+## 要解決的問題
 
 不同 ETF 的配息金額、發放頻率及月份皆不相同，實際規劃時面臨以下問題：
 
