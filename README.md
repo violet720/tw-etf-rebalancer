@@ -85,4 +85,4 @@ Cₜ 為各月現金流，μ 為月平均。以 5% 配置網格搜尋，在本�
 
 本工具僅供個人研究與模擬，不構成投資建議，不自動下單。
 
-**Author:** Ying-Siou Hong
+**Author: Ying-Siou Hong**
