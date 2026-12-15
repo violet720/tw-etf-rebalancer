@@ -88,30 +88,28 @@ The backend market-data pipeline and frontend planner currently operate independ
 未計交易手續費、稅費、配息異動或股價波動。  
 Transaction fees, taxes, distribution changes, and price movements are excluded.
 
-## 操作案例與手動驗證 | Manual User Test
+## 操作案例與手動驗證
 
-2026-12-15，開發者實際操作 GitHub Pages 本金配置試算介面，以 NT$100,000 為模擬本金，手動輸入四檔 ETF 的配置比例及參考市價，檢查預估股數是否符合整數股計算公式。
+2026 年 12 月 15 日，我實際操作 GitHub Pages 本金配置試算介面，以 NT$100,000 為模擬本金，手動輸入四檔 ETF 的配置比例及參考市價，並核對預估股數是否符合整數股計算公式。
 
-On December 15, 2026, the developer manually exercised the deployed allocation interface using a hypothetical NT$100,000 budget and checked the displayed share quantities against the allocation formula.
-
-| ETF | 配置 / Weight | 參考市價 / Reference price (NT$) | 預估股數 / Estimated shares |
+| ETF | 配置比例 | 參考市價（元） | 預估股數 |
 | --- | ---: | ---: | ---: |
 | 0050 | 10% | 85.20 | 117 |
 | 00878 | 50% | 27.15 | 1,841 |
 | 00919 | 10% | 26.16 | 382 |
 | 00937B | 30% | 14.47 | 2,073 |
 
-依上述輸入重新計算，預估投入 NT$99,940.98，剩餘 NT$59.02（不含交易成本）。四檔股數與操作截圖一致。參考價格為當次手動輸入值，並非經驗證的即時行情。
+- 預估投入金額：NT$99,940.98
+- 剩餘本金：NT$59.02
+- 驗證結果：四檔 ETF 的股數重新計算後，皆與操作畫面一致。
 
-Recalculation matches all four share quantities shown in the manual test. Prices are user-entered reference values, not verified live market quotes.
+### 操作觀察與改善需求
 
-### 操作觀察與改善需求 | Findings
+- 明確標示每股配息的輸入單位（元／股），增加輸入範例與異常值檢查。
+- 串接官方配息資料，自動取得每股配息金額與發放日期，並區分除息日及發放日。
+- 避免將欄位提示誤認為預設資料，降低手動輸入錯誤。
 
-- 每股配息欄位容易與持有股數或整筆股息混淆；應明示單位為「元／股」，並提供輸入範例及異常值提示。 / Clarify per-share dividend units and flag unusual inputs.
-- 發放月份目前需要自行查詢，且提示範例可能被誤認為預設資料；後續應由官方配息資料自動帶入，明確區分除息日與發放日。 / Populate payment dates from verified distribution records and distinguish them from ex-dividend dates.
-- 本次確認範圍為本金配置與股數顯示；操作時的配息欄位尚有輸入錯誤，因此不將年度配息試算列為已驗證成果。 / This test confirms share estimation only; incorrect dividend inputs prevent validation of annual income.
-
-本案例屬手動操作與計算核對，非完整端對端測試、歷史回測或實際投資績效。 / This is a manual calculation check, not a full end-to-end test, backtest, or realized investment return.
+本次驗證範圍為本金配置及股數計算。由於操作時的配息欄位存在輸入錯誤，年度配息尚未完成有效驗證。上述價格為手動輸入的參考值，未計入交易成本，亦不代表實際投資績效或完整的端對端測試結果。
 
 ## 5. 追蹤標的 | Tracked ETFs
 
