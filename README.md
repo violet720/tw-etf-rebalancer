@@ -122,6 +122,32 @@ flowchart TD
 
 未計交易手續費、稅費、配息異動或股價波動。
 
+### 已採用的金融與相關性分析公式
+
+**ETF 折溢價率（Premium/Discount Rate）**
+
+```math
+\mathrm{Premium}=\frac{P-NAV}{NAV}\times100\%
+```
+
+P 為市價，NAV 為估計淨值。例如市價 102 元、估計淨值 100 元，溢價率為 2%。對應程式：[premium.py](src/etf_monitor/analytics/premium.py)。
+
+**簡單價格報酬率（Simple Return）**
+
+```math
+r_t=\frac{P_t-P_{t-1}}{P_{t-1}}
+```
+
+例如價格由 100 元變為 102 元，簡單價格報酬率為 2%。未計配息，不是總報酬率。
+
+**皮爾森積差相關係數（Pearson Product-Moment Correlation Coefficient）**
+
+```math
+r_{XY}=\frac{\sum_{t=1}^{n}(X_t-\bar X)(Y_t-\bar Y)}{\sqrt{\sum_{t=1}^{n}(X_t-\bar X)^2\sum_{t=1}^{n}(Y_t-\bar Y)^2}}
+```
+
+X、Y 為兩組按相同交易日對齊的價格報酬率，橫線表示各組平均值。係數介於 −1 與 1 之間；任一序列沒有波動時無法計算。用於衡量線性相關程度，不代表因果關係或完整投資風險。簡單報酬率及相關係數已建立 Python 函式，尚未接入自動歷史行情或前端。[correlation.py](src/etf_monitor/analytics/correlation.py)。
+
 ## 操作案例與手動驗證
 
 2026 年 12 月 15 日，我藉由實際操作 GitHub Pages 本金配置試算介面，以 NT$100,000 為模擬本金，手動輸入四檔 ETF 的配置比例及參考市價，並核對預估股數是否符合整數股計算公式。
@@ -280,9 +306,13 @@ python scripts/phase1_fetch.py
 
 令 B 為本金、wᵢ 為配置比例、pᵢ 為市價、xᵢ 為股數。
 
+**配置比例法與向下取整函數（Floor Function）**：將分配預算換算成整數股數。
+
 ```math
 x_i=\left\lfloor\frac{Bw_i}{p_i}\right\rfloor
 ```
+
+**總投入成本與剩餘本金公式**：
 
 ```math
 K=\sum_{i=1}^{4}p_ix_i,\qquad R=B-K
@@ -307,6 +337,8 @@ K=\sum_{i=1}^{4}p_ix_i,\qquad R=B-K
 #### 2. 每月現金流：每個月可以領多少？
 
 令 dᵢ 為每股配息、aᵢₜ 為發放指示值（當月發放為 1，否則為 0），Cₜ 為當月股息。
+
+**指示變數（Indicator Variable）與有限求和（Finite Summation）**：依發放月份加總各檔股息。
 
 ```math
 C_t=\sum_{i=1}^{4}x_i d_i a_{it},\qquad D=\sum_{t=1}^{12}C_t
@@ -346,16 +378,28 @@ C_t=\sum_{i=1}^{4}x_i d_i a_{it},\qquad D=\sum_{t=1}^{12}C_t
 
 令 μ 為平均數、σ² 為母體變異數、σ 為母體標準差。
 
+**算術平均數公式（Arithmetic Mean）**：計算每月平均股息。
+
 ```math
 \mu=\frac{1}{12}\sum_{t=1}^{12}C_t
 ```
+
+**母體變異數公式（Population Variance）**：量化十二個月的收入離散程度。
 
 ```math
 \sigma^2=\frac{1}{12}\sum_{t=1}^{12}(C_t-\mu)^2
 ```
 
+**母體標準差公式（Population Standard Deviation）**：以新台幣為單位衡量每月收入波動。
+
 ```math
-\sigma=\sqrt{\sigma^2},\qquad CV=\frac{\sigma}{\mu}\times100\%
+\sigma=\sqrt{\sigma^2}
+```
+
+**變異係數公式（Coefficient of Variation, CV）**：以相對離散程度比較不同現金流規模的配置。
+
+```math
+CV=\frac{\sigma}{\mu}\times100\%
 ```
 
 | 指標 | 計算方式 | 原始配置結果 |
@@ -389,6 +433,8 @@ C_t=\sum_{i=1}^{4}x_i d_i a_{it},\qquad D=\sum_{t=1}^{12}C_t
 
 #### 4. 作業研究：如何找出較穩定的配置？
 
+**受限制離散最佳化（Constrained Discrete Optimization）與網格搜尋（Grid Search）**：以母體變異數最小化為目標。
+
 正式目標函數如下；kᵢ 代表第 i 檔 ETF 的配置格數，每格為 5%。
 
 ```math
@@ -409,7 +455,7 @@ p_ix_i&\leq500{,}000\\
 \end{aligned}
 ```
 
-搜尋組數的容斥原理：
+**重複組合（Stars and Bars）與容斥原理（Inclusion–Exclusion Principle）**：驗證配置搜尋空間大小。
 
 ```math
 \binom{24}{4}-4\binom{13}{4}=10{,}626-2{,}860=7{,}766
@@ -451,6 +497,8 @@ p_ix_i&\leq500{,}000\\
 預估投入 999,879.45 元；年股息 60,804.856 元；月均 5,067.07 元；變異數 2,016,876.67 元²；標準差 1,420.17 元。此方法只搜尋指定配置網格，不是完整整數股數空間的全域最佳解。
 
 #### 5. 改善幅度怎麼算？
+
+**百分比變動率公式（Percentage Change）**：衡量最佳化前後各指標的相對變化。
 
 ```math
 \frac{\sigma_{\mathrm{before}}-\sigma_{\mathrm{after}}}{\sigma_{\mathrm{before}}}\times100\%
