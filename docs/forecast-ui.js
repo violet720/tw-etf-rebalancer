@@ -15,7 +15,7 @@ const fields=codes.map(code=>{
  });get("forecast-body").append(tr);return items;
 });
 const fmt=n=>n.toLocaleString("zh-TW",{maximumFractionDigits:2});
-function reset(){latest=null;get("forecast-result").replaceChildren();get("forecast-prompt").value="";get("forecast-copy").disabled=true;get("forecast-status").textContent="資料已變更，請重新計算。"}
+function reset(){latest=null;for(const id of ["forecast-annual","forecast-range","forecast-monthly"])get(id).textContent="—";get("forecast-result").replaceChildren();get("forecast-prompt").value="";get("forecast-copy").disabled=true;get("forecast-status").textContent="資料已變更，請重新計算。"}
 get("forecast-body").addEventListener("input",reset);get("forecast-body").addEventListener("change",reset);
 get("forecast-run").addEventListener("click",()=>{
  reset();
@@ -30,7 +30,7 @@ get("forecast-run").addEventListener("click",()=>{
  const table=document.createElement("table");table.className="sim-table";
  const output=[["ETF","平均每股","加權平均每股","歷史標準差","保守年配息","基準年配息","樂觀年配息"],...rows.map(r=>[r.code,...[r.mean,r.wma,r.sd,r.low,r.base,r.high].map(fmt)]),["年度合計","—","—","—",...totals.map(fmt)],["月平均","—","—","—",...totals.map(v=>fmt(v/12))]];
  for(const row of output){const tr=document.createElement("tr");row.forEach(v=>{const td=document.createElement("td");td.textContent=v;tr.append(td)});table.append(tr)}
- get("forecast-result").append(table);latest={source:"手動輸入、未驗證歷史資料",rows,annual:{low:totals[0],base:totals[1],high:totals[2]}};get("forecast-prompt").value=forecastPrompt(latest);get("forecast-copy").disabled=false;get("forecast-status").textContent="計算完成。未變更月曆或配置；配息次數須自行確認。";
+ get("forecast-result").append(table);get("forecast-annual").textContent="NT$ "+fmt(totals[1]);get("forecast-range").textContent="NT$ "+fmt(totals[0])+" ～ "+fmt(totals[2]);get("forecast-monthly").textContent="NT$ "+fmt(totals[1]/12);latest={source:"手動輸入、未驗證歷史資料",rows,annual:{low:totals[0],base:totals[1],high:totals[2]}};get("forecast-prompt").value=forecastPrompt(latest);get("forecast-copy").disabled=false;get("forecast-status").textContent="計算完成。未變更月曆或配置；配息次數須自行確認。";
  }catch(e){get("forecast-status").textContent=e.message}
 });
 get("forecast-copy").addEventListener("click",async()=>{if(!latest)return;try{await navigator.clipboard.writeText(get("forecast-prompt").value);get("forecast-status").textContent="已複製分析提示，可貼到 ChatGPT。"}catch{get("forecast-prompt").select();get("forecast-status").textContent="請手動複製選取文字。"}});

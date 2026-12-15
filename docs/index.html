@@ -17,11 +17,11 @@
 <button type="button" id="quote-fill" disabled>帶入最近參考行情</button>
 <div class="sim-scroll"><table class="sim-table"><thead><tr><th>ETF / 配置</th><th>參考市價</th><th>每次配息／股</th><th>發放月份</th><th>預估股數</th></tr></thead><tbody id="sim-body"></tbody></table></div>
 <p id="sim-status" class="hint" role="status">填入參考市價後，就會估算可買股數。</p>
-<div class="sim-result"><span>預估投入：<strong id="sim-spent">—</strong></span><span>預估剩餘：<strong id="sim-left">—</strong></span><span>年度預估股息：<strong id="sim-dividend">—</strong></span></div>
+<div class="sim-result"><span>預估投入：<strong id="sim-spent">—</strong></span><span>預估剩餘：<strong id="sim-left">—</strong></span><span>全年預估配息總收入：<strong id="sim-dividend">—</strong></span></div>
 <button type="button" class="primary" id="sim-apply">將試算配息加入下方月曆</button>
 <p class="hint">以零股（1 股）估算，未計手續費、稅費及價格變動。套用時只取代四檔 ETF 的舊紀錄；不會下單，也不會動用資金。</p>
 </section>
-<section class="panel"><h2>年度配息預測｜加權移動平均</h2><p class="hint">輸入最近 2–24 次每股配息（由舊到新）、持股與預計年配息次數。越近期權重越高；未輸入的標的不列入。資料仍須自行核對官方公告，不會自動寫入月曆。</p><div class="sim-scroll"><table class="sim-table"><thead><tr><th>ETF</th><th>持股股數</th><th>歷史每股配息（逗號分隔）</th><th>年配息次數</th></tr></thead><tbody id="forecast-body"></tbody></table></div><button id="forecast-run" type="button" class="primary">計算年度預估</button><p id="forecast-status" role="status" class="hint">請輸入至少一檔 ETF。</p><div id="forecast-result" class="sim-scroll"></div><p class="hint">基準＝加權平均 × 股數 × 次數；保守／樂觀＝加權平均減／加歷史母體標準差（最低為零）。情境不是統計預測區間。</p><details><summary>LLM 分析輔助（手動交接）</summary><p class="hint">程式產生結構化數據及分析指令，複製至 ChatGPT 取得解釋。本站不直接呼叫 LLM API，也不儲存 API 金鑰。</p><textarea id="forecast-prompt" readonly rows="5" style="width:100%" aria-label="LLM 分析提示"></textarea><button id="forecast-copy" type="button" disabled>複製分析提示</button></details></section>
+<section class="panel"><h2>年度配息預測｜加權移動平均</h2><p class="hint">輸入最近 2–24 次每股配息（由舊到新）、持股與預計年配息次數。越近期權重越高；未輸入的標的不列入。資料仍須自行核對官方公告，不會自動寫入月曆。</p><div class="sim-scroll"><table class="sim-table"><thead><tr><th>ETF</th><th>持股股數</th><th>歷史每股配息（逗號分隔）</th><th>年配息次數</th></tr></thead><tbody id="forecast-body"></tbody></table></div><button id="forecast-run" type="button" class="primary">計算年度預估</button><p id="forecast-status" role="status" class="hint">請輸入至少一檔 ETF。</p><div class="forecast-summary" aria-live="polite"><div class="stat forecast-annual"><span class="small">預估全年配息總收入（基準情境）</span><strong id="forecast-annual">—</strong><p class="hint">保守至樂觀年度情境：<span id="forecast-range">—</span></p></div><div class="stat"><span class="small">平均每月配息（基準情境）</span><strong id="forecast-monthly">—</strong></div></div><div id="forecast-result" class="sim-scroll"></div><p class="hint">基準＝加權平均 × 股數 × 次數；保守／樂觀＝加權平均減／加歷史母體標準差（最低為零）。情境不是統計預測區間。</p><details><summary>LLM 分析輔助（手動交接）</summary><p class="hint">程式產生結構化數據及分析指令，複製至 ChatGPT 取得解釋。本站不直接呼叫 LLM API，也不儲存 API 金鑰。</p><textarea id="forecast-prompt" readonly rows="5" style="width:100%" aria-label="LLM 分析提示"></textarea><button id="forecast-copy" type="button" disabled>複製分析提示</button></details></section>
 <section class="panel"><h2>作業研究｜現金流配置最佳化</h2>
 <p class="hint">沿用上方四檔 ETF 的參考價格、每股配息與發放月份，以 5% 配置網格搜尋。目標是達到月平均股息門檻，並最小化 12 個月現金流母體標準差。允許保留現金，不代表每月皆達標。</p>
 <label>目標月平均股息（元）<input id="or-target" type="number" min="1" step="1" value="5000"></label>
@@ -32,7 +32,7 @@
 <button id="or-apply" type="button" disabled>套用配置比例至本金試算</button>
 <p class="hint">僅保證在指定 5% 網格及整數股數換算規則內找到最佳解；非完整整數二次規劃求解，不考慮價格波動、交易成本或未來配息變動。非投資建議。</p></section>
 <section class="stats">
-<div class="stat"><span class="small">年度預估股息</span><strong id="total">NT$0</strong></div>
+<div class="stat"><span class="small">全年預估配息總收入（12 個月）</span><strong id="total">NT$0</strong></div>
 <div class="stat"><span class="small">涵蓋月份</span><strong id="covered">0 / 12</strong></div>
 <div class="stat"><span class="small">月平均預估</span><strong id="average">NT$0</strong></div>
 <div class="stat"><span class="small">年度股息 ÷ 預設本金</span><strong id="yield">0.00%</strong></div>
