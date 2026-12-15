@@ -1,4 +1,4 @@
-# 台股 ETF 監控與配息現金流規劃系統 | Taiwan ETF Monitor & Dividend Cash Flow Planner
+# 台股 ETF 監控與配息現金流規劃系統 
 
 以 **Python 資料擷取、金融數據驗證與統計分析**為基礎，搭配 **GitHub Pages 配息試算前端**，研究 ETF 折溢價、資產配置及每月現金流。  
 
@@ -516,7 +516,7 @@ p_ix_i&\leq500{,}000\\
 
 程式對應：[統計函式](docs/cashflow.js)、[最佳化演算法](docs/optimizer.js)、[統計測試](tests/test_cashflow.cjs)、[最佳化測試](tests/test_optimizer.cjs)。
 
-## 免責聲明 | Disclaimer
+## 免責聲明 
 
 本工具僅供個人 ETF 資料研究與監控，不構成投資建議；實際投資風險由使用者自行承擔📈。  
 For research and educational purposes only. Not investment advice; users are responsible for their own investment decisions and risks.
