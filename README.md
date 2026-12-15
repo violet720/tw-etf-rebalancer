@@ -40,14 +40,13 @@ The existing collector consumes a JSON endpoint; automated dividend-announcement
 `docs/index.html` 使用 HTML、CSS、Vanilla JavaScript，部署於 GitHub Pages。  
 A static, browser-based planner built with HTML, CSS, and vanilla JavaScript.
 
-- **配息月曆:** 依預計發放月份呈現各月金額、全年預估配息與涵蓋月份。 / Calendar showing estimated monthly and annual payments.
-- **本金配置:** 預設本金 NT$100,000，可調整 ETF 配置比例。 / Configurable capital (default NT$100,000) and ETF allocation weights.
-- **股數試算:** 依**手動參考市價**計算整數股數、預估投入金額與剩餘資金。 / Estimate whole-share quantities from manually entered reference prices.
-- **配息試算:** 輸入每股配息、發放月份，將結果帶入月曆；也支援逐筆手動新增與刪除。 / Apply per-share dividends and payment months to the calendar.
-- **本機儲存:** 使用瀏覽器 `localStorage` 保存輸入資料，不需使用者帳號。 / Save inputs locally without a user account.
-
+- **配息月曆:** 依預計發放月份呈現各月金額、全年預估配息與涵蓋月份。
+- **本金配置:** 預設本金 NT$100,000，可調整 ETF 配置比例。 
+- **股數試算:** 依**手動參考市價**計算整數股數、預估投入金額與剩餘資金。
+- **配息試算:** 輸入每股配息、發放月份，將結果帶入月曆；也支援逐筆手動新增與刪除。 
+- **本機儲存:** 使用瀏覽器 `localStorage` 保存輸入資料，不需使用者帳號。
 **重要 / Important:** 網站的市價、配息金額與月份目前由使用者提供，**非即時行情或官方配息預測**；網站尚未串接 Python 資料庫。  
-Prices and dividend assumptions are user-supplied, not live quotes or guaranteed distributions. The web planner is not connected to the Python database.
+
 
 ### C. 統計與測試 | Statistics & Testing
 
