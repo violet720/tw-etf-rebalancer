@@ -1,7 +1,6 @@
 # 台股 ETF 監控與配息現金流規劃系統 | Taiwan ETF Monitor & Dividend Cash Flow Planner
 
 以 **Python 資料擷取、金融數據驗證與統計分析**為基礎，搭配 **GitHub Pages 配息試算前端**，研究 ETF 折溢價、資產配置及每月現金流。  
-A Python-based ETF market data and analytics project with a GitHub Pages dividend planner for portfolio allocation and monthly cash-flow estimation.
 
 > **專案狀態 / Status:** Prototype & Research — 僅供研究與模擬，不自動下單。 / Research and simulation only; no live order execution.
 
@@ -17,12 +16,11 @@ A Python-based ETF market data and analytics project with a GitHub Pages dividen
 
 因為自己平常投資 ETF，希望把行情、折溢價、成分股與配息日期整理成可重複執行的分析流程，而不是在不同網站逐一查詢。  
 
-目前聚焦三個問題 / The project addresses three problems:
+目前聚焦三個問題:
 
-- **資料可靠性** 檢查市價、估計淨值與來源時間，避免使用過期報價。 / Validate prices, estimated NAVs, and source timestamps before analysis.
-- **現金流規劃** 依投入本金、配置比例與**股息發放月份**估算年度及每月配息。 / Estimate dividend cash flow by capital allocation and **payment month**, not ex-dividend month.
-- **投資組合風險** 規劃分析成分股重疊與 ETF 報酬相關性。 / Investigate holdings overlap and return correlations across ETFs.
-
+- **資料可靠性** 檢查市價、估計淨值與來源時間，避免使用過期報價。 
+- **現金流規劃** 依投入本金、配置比例與**股息發放月份**估算年度及每月配息。 
+- **投資組合風險** 規劃分析成分股重疊與 ETF 報酬相關性。
 ## 2. 已實作功能 | Implemented Features
 
 ### A. 行情資料擷取 | Market Data Pipeline
@@ -179,7 +177,7 @@ The static frontend can be opened locally without a build process or application
 
 ## 免責聲明 | Disclaimer
 
-本工具僅供個人 ETF 資料研究與監控，不構成投資建議；實際投資風險由使用者自行承擔。  
+本工具僅供個人 ETF 資料研究與監控，不構成投資建議；實際投資風險由使用者自行承擔📈。  
 For research and educational purposes only. Not investment advice; users are responsible for their own investment decisions and risks.
 
 ## Author | Ying-Siou Hong
