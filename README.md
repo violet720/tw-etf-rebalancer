@@ -88,6 +88,31 @@ The backend market-data pipeline and frontend planner currently operate independ
 未計交易手續費、稅費、配息異動或股價波動。  
 Transaction fees, taxes, distribution changes, and price movements are excluded.
 
+## 操作案例與手動驗證 | Manual User Test
+
+2026-12-15，開發者實際操作 GitHub Pages 本金配置試算介面，以 NT$100,000 為模擬本金，手動輸入四檔 ETF 的配置比例及參考市價，檢查預估股數是否符合整數股計算公式。
+
+On December 15, 2026, the developer manually exercised the deployed allocation interface using a hypothetical NT$100,000 budget and checked the displayed share quantities against the allocation formula.
+
+| ETF | 配置 / Weight | 參考市價 / Reference price (NT$) | 預估股數 / Estimated shares |
+| --- | ---: | ---: | ---: |
+| 0050 | 10% | 85.20 | 117 |
+| 00878 | 50% | 27.15 | 1,841 |
+| 00919 | 10% | 26.16 | 382 |
+| 00937B | 30% | 14.47 | 2,073 |
+
+依上述輸入重新計算，預估投入 NT$99,940.98，剩餘 NT$59.02（不含交易成本）。四檔股數與操作截圖一致。參考價格為當次手動輸入值，並非經驗證的即時行情。
+
+Recalculation matches all four share quantities shown in the manual test. Prices are user-entered reference values, not verified live market quotes.
+
+### 操作觀察與改善需求 | Findings
+
+- 每股配息欄位容易與持有股數或整筆股息混淆；應明示單位為「元／股」，並提供輸入範例及異常值提示。 / Clarify per-share dividend units and flag unusual inputs.
+- 發放月份目前需要自行查詢，且提示範例可能被誤認為預設資料；後續應由官方配息資料自動帶入，明確區分除息日與發放日。 / Populate payment dates from verified distribution records and distinguish them from ex-dividend dates.
+- 本次確認範圍為本金配置與股數顯示；操作時的配息欄位尚有輸入錯誤，因此不將年度配息試算列為已驗證成果。 / This test confirms share estimation only; incorrect dividend inputs prevent validation of annual income.
+
+本案例屬手動操作與計算核對，非完整端對端測試、歷史回測或實際投資績效。 / This is a manual calculation check, not a full end-to-end test, backtest, or realized investment return.
+
 ## 5. 追蹤標的 | Tracked ETFs
 
 | Code | ETF | 預設配置 / Default weight |
@@ -115,6 +140,8 @@ Transaction fees, taxes, distribution changes, and price movements are excluded.
 
 ```text
 docs/index.html                         # Dividend planner / 配息月曆
+docs/app.js                             # Frontend calculation / 前端試算
+docs/styles.css                         # Frontend styles / 網頁樣式
 scripts/phase1_fetch.py                 # Market-data entry point / 行情入口
 src/etf_monitor/
   collectors/twse.py                    # TWSE MIS JSON collector
