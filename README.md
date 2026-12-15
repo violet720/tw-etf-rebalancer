@@ -227,3 +227,7 @@ python scripts/phase1_fetch.py
 For research and educational purposes only. Not investment advice; users are responsible for their own investment decisions and risks.
 
 ## Author | Ying-Siou Hong
+
+### 官方配息資料解析（開發中）
+
+已建立證交所配息清單解析器與人工測試案例，分別保存除息日、基準日、發放日及每股配息。尚未驗證實際來源回應及上櫃資料，未串接網站月曆。詳見 [配息資料設計](docs/dividend-data.md)。
